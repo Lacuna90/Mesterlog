@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MesterLog</title>
+<meta name="description" content="MesterLog: digital drift og projektstyring til håndværksvirksomheder">
+<meta name="theme-color" content="#2f5fd0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%A8%3C/text%3E%3C/svg%3E">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f3;--surface:#fff;--ink:#1d2a33;--muted:#5d6b75;--line:#d6dde2;--side:#22333f;--sideink:#dfe7ec;--accent:#f2b01e;--accentink:#1d2a33;--ok:#2f7a52;--bad:#b9452c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c22;--surface:#1c2830;--ink:#e6edf1;--muted:#93a2ad;--line:#2f3f4a;--side:#0f161b;--ok:#5fc08c;--bad:#e8806a}}
+:root[data-theme="dark"]{--bg:#141c22;--surface:#1c2830;--ink:#e6edf1;--muted:#93a2ad;--line:#2f3f4a;--side:#0f161b;--ok:#5fc08c;--bad:#e8806a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+nav{background:var(--side);color:var(--sideink);padding:18px 12px;position:sticky;top:0;height:100vh}
+.logo{font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:.5px;padding:0 10px 16px;color:#fff}
+.logo b{color:var(--accent)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:500 15px Barlow,sans-serif;padding:9px 10px;border-radius:6px;cursor:pointer;margin-bottom:2px}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button[aria-current=page]{background:var(--accent);color:var(--accentink);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:26px 28px;min-width:0}
+h1{font:700 32px 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:4px;padding:12px 14px}
+.kpi small{color:var(--muted);display:block}
+.kpi strong{font:700 28px 'Barlow Condensed',sans-serif}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:18px;overflow-x:auto}
+.panel h2{font:700 20px 'Barlow Condensed',sans-serif;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.num{text-align:right}
+form.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0}
+.btn{background:var(--accent);color:var(--accentink);border:0;border-radius:4px;padding:8px 14px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:4px 8px;font-weight:500}
+.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+.col{flex:0 0 190px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px}
+.col h3{font:700 16px 'Barlow Condensed',sans-serif;margin:0 0 8px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:4px;padding:8px;margin-bottom:8px;background:var(--bg)}
+.card b{display:block;font-weight:600}
+.card small{color:var(--muted);display:block;margin-bottom:6px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.bar{height:10px;background:var(--line);border-radius:2px;overflow:hidden;min-width:120px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.empty{color:var(--muted);padding:10px 0}
+.bd{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid var(--line)}.bd.ok{color:var(--ok);border-color:var(--ok)}.bd.bad{color:var(--bad);border-color:var(--bad)}.bd.wait{border-color:var(--accent)}
+@media print{nav,button,.noprint{display:none!important}.app{display:block}main{padding:0}body{background:#fff;color:#000}.panel{border:0}}
+label{display:inline-flex;gap:6px;align-items:center}
+button:disabled{opacity:.5;cursor:not-allowed}
+.dz{border:2px dashed var(--line);border-radius:6px;padding:22px;text-align:center;color:var(--muted);margin-bottom:12px}
+.dz.on{border-color:var(--accent);background:rgba(242,176,30,.14)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.fgrid label{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:13px;color:var(--muted)}.fgrid .wide{grid-column:1/-1}.fgrid .opt{flex-direction:row;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:4px;color:var(--ink);font-size:15px}.opt input{margin-top:4px}
+form h3{font:700 17px 'Barlow Condensed',sans-serif;margin:18px 0 8px}
+.cal{min-width:760px;table-layout:fixed}.cal th,.cal td{white-space:normal;vertical-align:top;border:1px solid var(--line)}
+.cal td.cell{height:84px;min-width:130px}.cal td.cell.on,.pool.on{background:rgba(242,176,30,.16)}
+.pool{min-height:60px;border-radius:4px}
+.task{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:4px 22px 4px 6px;margin-bottom:4px;font-size:13px;cursor:grab;position:relative}
+.task b{display:block;font-weight:600}.task.sel{outline:2px solid var(--accent)}
+.task .x{position:absolute;top:0;right:2px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+.ext{display:flex;gap:4px;margin-top:3px}.ext button,.ext span{background:var(--surface);border:1px solid var(--line);border-radius:3px;font-size:12px;line-height:1;padding:2px 6px;cursor:pointer;color:var(--ink)}.ext span{cursor:ew-resize}
+.task.cont{cursor:default;opacity:.9}
+@media (max-width:760px){.app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;padding:10px}.logo{width:100%;padding-bottom:6px}nav button{width:auto;margin:0}main{padding:18px 14px}}
+#co,#top,.ti,.sec,nav button svg{display:none}
+.shell{min-width:0}
+:root[data-style="portal"]{--bg:#f5f7fa;--surface:#fff;--ink:#1c2733;--muted:#7b8794;--line:#e4e8ee;--side:#fff;--sideink:#44505c;--accent:#2f5fd0;--accentink:#fff;--soft:color-mix(in srgb,var(--accent) 12%,var(--surface));--ok:#1a9a5a;--bad:#d4452b}
+@media (prefers-color-scheme:dark){:root[data-style="portal"]:not([data-theme="light"]){--bg:#0f1620;--surface:#18212c;--ink:#e6edf3;--muted:#8b98a5;--line:#263241;--side:#131b25;--sideink:#c3ced9;--accent:#5b8cff;--ok:#4cc48a;--bad:#ef8a73}}
+:root[data-style="portal"][data-theme="dark"]{--bg:#0f1620;--surface:#18212c;--ink:#e6edf3;--muted:#8b98a5;--line:#263241;--side:#131b25;--sideink:#c3ced9;--accent:#5b8cff;--ok:#4cc48a;--bad:#ef8a73}
+[data-style="portal"] body{font-family:Inter,Barlow,system-ui,sans-serif}
+[data-style="portal"] .app{grid-template-columns:250px 1fr}
+[data-style="portal"] nav{border-right:1px solid var(--line);padding:16px 12px;overflow-y:auto}
+[data-style="portal"] .logo{display:none}
+[data-style="portal"] #co{display:flex;gap:10px;align-items:center;padding:4px 6px 14px}
+.av{width:40px;height:40px;border-radius:10px;background:var(--accent);color:var(--accentink);display:grid;place-items:center;font:700 15px Inter,sans-serif;flex:none}
+#co b{display:block;color:var(--ink);font:600 15px Inter,sans-serif}#co small{display:block;color:var(--muted);font-size:12px}
+[data-style="portal"] .sec{display:block;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:16px 10px 6px}
+[data-style="portal"] nav button{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;font:500 14px Inter,sans-serif}
+[data-style="portal"] nav button svg{display:block;width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-style="portal"] nav button:hover{background:var(--bg)}
+[data-style="portal"] nav button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:600}
+[data-style="portal"] #top{display:flex;justify-content:space-between;align-items:center;padding:0 28px;height:64px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--muted);position:sticky;top:0;z-index:5}
+#top b{color:var(--ink);font-weight:600}
+.iconbtn{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px;border-radius:6px;display:flex}.iconbtn:hover{background:var(--bg)}.iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-style="portal"] main{max-width:1200px;margin:0 auto;padding:32px 28px}
+[data-style="portal"] h1{font:500 28px Inter,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+[data-style="portal"] h2,[data-style="portal"] form h3{font:600 16px Inter,sans-serif}
+[data-style="portal"] .panel{border-radius:12px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+[data-style="portal"] .kpis{gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+[data-style="portal"] .kpi{display:flex;gap:14px;align-items:flex-start;border-left-width:1px;border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+[data-style="portal"] .kpi strong{font:700 26px Inter,sans-serif;display:block}
+[data-style="portal"] .kpi small{font-size:13px}
+[data-style="portal"] .ti{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;flex:none}
+.ti svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ti.t0{color:#e08a2e;background:color-mix(in srgb,#e08a2e 14%,transparent)}.ti.t1{color:#7c5ce0;background:color-mix(in srgb,#7c5ce0 14%,transparent)}.ti.t2{color:#2f6fe0;background:color-mix(in srgb,#2f6fe0 14%,transparent)}.ti.t3{color:#1a9a5a;background:color-mix(in srgb,#1a9a5a 14%,transparent)}
+[data-style="portal"] .btn{font-family:Inter,sans-serif;border-radius:8px}
+[data-style="portal"] input,[data-style="portal"] select,[data-style="portal"] textarea{border-radius:8px}
+[data-style="portal"] th{font-weight:600;font-size:12px}
+@media (max-width:760px){[data-style="portal"] .app{grid-template-columns:1fr}[data-style="portal"] nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid var(--line)}[data-style="portal"] #co{width:100%}[data-style="portal"] .sec{display:none}[data-style="portal"] nav button{width:auto;padding:7px 10px}[data-style="portal"] nav button span{font-size:13px}[data-style="portal"] #top{padding:0 14px;height:52px}[data-style="portal"] main{padding:20px 14px}}
+.dblk{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;min-height:56px;cursor:pointer}.dblk h3{font:600 14px Inter,Barlow,sans-serif;margin:0 0 6px}.dblk.on{background:rgba(242,176,30,.16)}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.wg{min-width:0}.wg.s1{grid-column:span 1}.wg.s2{grid-column:span 2}.wg.s4{grid-column:span 4}
+.wg>.panel,.wg>.kpi{margin:0;height:100%}
+.wg.ed{outline:2px dashed var(--line);outline-offset:3px;border-radius:12px;cursor:grab}.wg.dov{outline-color:var(--accent)}
+.wtool{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.wtool .btn{padding:3px 8px}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#bnav,#more{display:none}
+@media (max-width:1000px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wg.s4{grid-column:span 2}}
+@media (min-width:761px) and (max-width:1100px){.app,[data-style="portal"] .app{grid-template-columns:72px 1fr}.app>nav{padding:12px 8px}.app>nav .sec,.app>nav .logo,.app>nav button span,#co div{display:none!important}#co{display:flex!important;justify-content:center;padding:4px 0 12px}.app>nav button{display:flex!important;justify-content:center;padding:11px}.app>nav button svg{display:block!important;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}main,[data-style="portal"] main{padding:24px 20px}[data-style="portal"] #top{padding:0 20px}}
+@media (max-width:760px){.app>nav{display:none!important}
+#top{display:flex;justify-content:space-between;align-items:center;padding:0 14px;height:52px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;font-size:13px;color:var(--muted)}
+main,[data-style="portal"] main{padding:18px 14px 96px}
+#bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--muted);font:500 11px Inter,Barlow,sans-serif;padding:6px 2px;cursor:pointer;min-width:0}
+#bnav button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#bnav button svg,#more button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+#bnav button svg circle{fill:currentColor}
+#bnav button[aria-current=page]{color:var(--accent)}
+#more{display:block;position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+#more[hidden]{display:none}
+#more button{display:flex;gap:12px;align-items:center;width:100%;padding:12px;background:none;border:0;border-radius:8px;font:500 15px Inter,Barlow,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+input,select,textarea{font-size:16px}form.row>*{flex:1 1 150px}.btn{padding:10px 14px}.btn.ghost{padding:8px 10px}
+.cal{min-width:620px}.cal td.cell{min-width:100px}.col{flex-basis:170px}h1,[data-style="portal"] h1{font-size:26px}.dhead .dbtn{width:100%}}
+@media (min-width:761px){#bnav,#more{display:none!important}}
+@media (max-width:560px){.wg.s2,.wg.s4{grid-column:span 2}[data-style="portal"] .kpi{flex-direction:column;gap:8px;padding:14px}[data-style="portal"] .kpi strong{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Hovedmenu"><div class="logo">Mester<b>Log</b></div><div id="co"></div><div id="menu"></div></nav>
+<div class="shell"><header id="top"></header><main id="view"></main><div id="bnav"></div><div id="more" hidden></div></div>
+</div>
+<script>
+const STAGES=['Forespørgsel','Overslag','Tilbud','Ordre','Planlægning','Udførelse','Fakturering','Afslutning'];
+const KEY='mesterlog-v1';
+const seed={
+ customers:[{id:1,name:'Familien Holm',contact:'Mette Holm',phone:'22 33 44 55',cvr:'',note:'Nyt badeværelse'},
+  {id:2,name:'Nordsjælland Ejendomme ApS',contact:'Jens Krag',phone:'40 11 22 33',cvr:'31245678',note:'Fast kunde, 12 lejemål'},
+  {id:3,name:'Bageriet på Torvet',contact:'Anne Dall',phone:'51 62 73 84',cvr:'28765432',note:'Ny butiksindretning'},
+  {id:4,name:'Lars Vind',contact:'Lars Vind',phone:'60 70 80 90',cvr:'',note:'Tilbygning'}],
+ cases:[{id:1,title:'Badeværelse, Slotsgade 4',cid:1,stage:3,value:148000,cost:101000},
+  {id:2,title:'Renovering af 3 lejligheder',cid:2,stage:5,value:312000,cost:236000},
+  {id:3,title:'Butiksindretning',cid:3,stage:2,value:96000,cost:68000},
+  {id:4,title:'Tilbygning 24 m²',cid:4,stage:1,value:410000,cost:315000},
+  {id:5,title:'Nyt køkken, lejlighed 2B',cid:2,stage:7,value:84000,cost:57000},
+  {id:6,title:'Maling af trappeopgang',cid:2,stage:6,value:38500,cost:26000},
+  {id:7,title:'Lofts­isolering',cid:1,stage:0,value:0,cost:0}],
+ materials:[{id:1,no:'GK-1200',desc:'Gipsplade 12,5 mm',unit:'stk',cost:52,min:64,sale:79,supplier:'Byggegrossisten'},
+  {id:2,no:'IS-045',desc:'Isolering 100 mm',unit:'m²',cost:38,min:48,sale:62,supplier:'Byggegrossisten'},
+  {id:3,no:'FL-6030',desc:'Klinker 60×30',unit:'m²',cost:215,min:260,sale:329,supplier:'Fliselageret'},
+  {id:4,no:'MA-HV10',desc:'Vægmaling hvid, 10 L',unit:'spand',cost:430,min:520,sale:645,supplier:'Malergrossisten'}],
+ nextId:20};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S)S=JSON.parse(JSON.stringify(seed));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S.rates=S.rates||{s:495,l:285,sc:310,lc:170};
+function ensure(c){c.price=c.price||'tilbud';c.type=c.type||'Entreprise';c.est=c.est||{s:0,l:0,mats:[]};c.log=c.log||[];if(c.stage>=6&&c.invM==null)c.invM=Math.min(new Date().getMonth(),c.id+3)}
+S.goal=S.goal||500000;if(S.other==null)S.other=60000;
+const im=c=>c.invM!=null?c.invM:new Date().getMonth();
+const NOW=new Date(),YR=NOW.getFullYear();let bf='alle';
+if(!S.bilag){const p=(m,d)=>YR+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');S.bilag=[{id:1,d:p(10,14),v:'Byggegrossisten',t:'Gips og isolering',amt:12400,vat:25,cid:2},{id:2,d:p(11,5),v:'Fliselageret',t:'Klinker til badeværelse',amt:8600,vat:25,cid:1},{id:3,d:p(11,12),v:'Shell',t:'Brændstof',amt:2100,vat:25,cid:0},{id:4,d:p(3,20),v:'Malergrossisten',t:'Maling',amt:3200,vat:25,cid:5}]}
+S.period=S.period||'kvartal';
+S.inbox=S.inbox||[];let pend=0,msg='';
+const IDB=new Promise(r=>{try{const q=indexedDB.open('ml-files',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const fput=async(id,blob)=>{const db=await IDB;if(!db)return false;return new Promise(r=>{try{const t=db.transaction('f','readwrite');t.objectStore('f').put(blob,id);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})};
+const fget=async id=>{const db=await IDB;if(!db)return null;return new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})};
+async function addFiles(fl){msg='';const added=[];for(const f of Array.from(fl)){if(f.size>8e6){msg='Filen '+f.name+' er over 8 MB og blev ikke tilføjet.';continue}const id=S.nextId++;if(!await fput('f'+id,f)){msg='Filer kan ikke gemmes i denne browser.';break}S.inbox.push({id,name:f.name,type:f.type,d:today()});added.push(id)}save();redraw();if(added.length===1&&SM&&isImg(S.inbox.find(x=>x.id===added[0])))scan(added[0])}
+let SM=null,scanning=0,pre=null;
+try{if(window.claude&&claude.use)claude.use('sample').then(s=>{SM=s;if(s&&cur==='bilag')redraw()}).catch(()=>{})}catch(e){}
+const isImg=x=>!!x&&(/^image\//.test(x.type||'')||/\.(jpe?g|png|webp|gif)$/i.test(x.name||''));
+const SCAN_ERR={not_granted:'Du har ikke givet adgang til Claude, så bilaget kan ikke aflæses.',rate_limited:'Der er sendt for mange aflæsninger. Prøv igen om lidt.',image_rejected:'Billedet kunne ikke bruges. Prøv et skarpere billede.',images_unavailable:'Aflæsning af billeder er ikke tilgængelig her.',sampling_disabled:'Claude er ikke tilgængelig på din konto.'};
+async function scan(id){const it=S.inbox.find(x=>x.id===id);if(!it||!SM||scanning)return;scanning=id;msg='';if(cur==='bilag')redraw();
+try{const L=SM.limits?await SM.limits():{},bl=await fget('f'+id);if(!L.images)throw{code:'images_unavailable'};if(!bl)throw{code:'nofile'};
+const prompt='Du aflæser en dansk kvittering eller faktura for en håndværksvirksomhed. Svar KUN med JSON uden forklaring i dette format: {"dato":"YYYY-MM-DD eller tom streng","leverandor":"","beskrivelse":"kort, fx Diesel eller Gipsplader","beloeb_ekskl_moms":0,"momssats":25,"kategori":"Materialer","koeretoej_id":0}. Regler: kategori er en af Materialer, Brændstof, Værktøj, Øvrigt. Beløb er i kroner med punktum som decimal. Hvis kvitteringen viser moms, så brug den til at finde beløbet ekskl. moms. Viser den kun beløb inkl. moms, så træk 25 % moms fra. momssats er 25 eller 0. Ved brændstof: find køretøjet ud fra nummerpladen, hvis den står på kvitteringen, ellers 0. Køretøjer: '+JSON.stringify(S.cars.map(c=>({id:c.id,navn:c.name,nummerplade:c.plate})))+'. Gæt aldrig: brug tom streng eller 0, hvis noget ikke kan læses.';
+const r=await SM.json(prompt,{images:[bl]}),cats=['Materialer','Brændstof','Værktøj','Øvrigt'],amt=+r.beloeb_ekskl_moms;
+pre={d:/^\d{4}-\d{2}-\d{2}$/.test(r.dato||'')?r.dato:'',v:String(r.leverandor||''),t:String(r.beskrivelse||''),amt:isFinite(amt)&&amt>0?Math.round(amt*100)/100:'',vat:+r.momssats===0?'0':'25',cat:cats.includes(r.kategori)?r.kategori:'Materialer',car:S.cars.some(c=>c.id==r.koeretoej_id)?String(r.koeretoej_id):'0'};pend=id}
+catch(e){msg=SCAN_ERR[e&&e.code]||'Bilaget kunne ikke aflæses automatisk. Udfyld det selv.';pre=null;pend=id}
+scanning=0;cur='bilag';redraw();fillPre()}
+function fillPre(){const f=document.getElementById('fb');if(!f||!pre)return;for(const k of ['d','v','t','amt','vat','cat','car'])if(f.elements[k]&&pre[k]!=null&&pre[k]!=='')f.elements[k].value=pre[k]}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.scan)scan(+b.dataset.scan);else if(b.id==='cam')document.getElementById('fc').click()});
+document.addEventListener('change',e=>{if(e.target.id==='fc'){addFiles(e.target.files);e.target.value=''}});
+async function dl(id,name){const bl=await fget('f'+id);if(!bl){msg='Filen blev ikke fundet i denne browser.';redraw();return}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+if(b.id==='pick'){document.getElementById('fi').click();return}
+if(D.reg){pend=+D.reg;pre=null;redraw()}else if(D.pc){pend=0;pre=null;redraw()}else if(D.ix){S.inbox=S.inbox.filter(x=>x.id!=D.ix);if(pend==D.ix)pend=0;save();redraw()}else if(D.dl)dl(+D.dl,D.fn)});
+document.addEventListener('dragover',e=>{e.preventDefault();const z=document.getElementById('dz');if(z&&cur==='bilag')z.classList.add('on')});
+document.addEventListener('dragleave',e=>{const z=document.getElementById('dz');if(z&&!z.contains(e.relatedTarget))z.classList.remove('on')});
+document.addEventListener('drop',e=>{e.preventDefault();const z=document.getElementById('dz');if(z)z.classList.remove('on');if(cur==='bilag'&&e.dataTransfer)addFiles(e.dataTransfer.files)});
+document.addEventListener('change',e=>{if(e.target.id==='fi'){addFiles(e.target.files);e.target.value=''}});
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function pd(s){return new Date(s+'T12:00:00')}
+function monOf(d){const x=new Date(d);x.setHours(12);const w=x.getDay();x.setDate(x.getDate()-(w===0?6:w-1));return x}
+function startWk(){const d=new Date();d.setHours(12);const w=d.getDay();return w===6?addD(d,2):w===0?addD(d,1):monOf(d)}
+const dd=d=>d.getDate()+'/'+(d.getMonth()+1);
+function nextWd(s){let d=pd(s);do d=addD(d,1);while([0,6].includes(d.getDay()));return iso(d)}
+function firstWd(s){let d=pd(s);while([0,6].includes(d.getDay()))d=addD(d,1);return iso(d)}
+function autoPlan(c){if(!c||!c.start)return;const mine=S.tasks.filter(t=>t.cid===c.id),last=mine.filter(t=>t.date).map(t=>span(t).pop()).sort().pop();let d=last?nextWd(last):firstWd(c.start);mine.filter(t=>!t.date).forEach(t=>{t.date=d;d=nextWd(span(t).pop())})}
+let wk=startWk(),sel=0;
+S.staff=S.staff||[{id:9101,name:'Mads (svend)'},{id:9102,name:'Jonas (svend)'},{id:9103,name:'Emil (lærling)'}];
+if(!S.tasks){const m=startWk();S.tasks=[{id:9001,cid:2,t:'Nedrivning',date:iso(m),emp:9101},{id:9002,cid:2,t:'El og VVS',date:iso(addD(m,1)),emp:9102},{id:9003,cid:2,t:'Gulve',date:iso(addD(m,2)),emp:9101},{id:9004,cid:2,t:'Maling',date:iso(addD(m,3)),emp:9103},{id:9005,cid:3,t:'Opmåling',date:'',emp:0},{id:9006,cid:3,t:'Tilbudsmøde',date:'',emp:0}]}
+S.cars=S.cars||[{id:9201,name:'Varevogn 1',plate:'AB 12 345',emp:9101},{id:9202,name:'Varevogn 2',plate:'CD 67 890',emp:9102}];
+S.fixed=S.fixed||[{id:9301,name:'Husleje værksted',cat:'Husleje',amt:12000,per:'md',vat:0,car:0},{id:9302,name:'Erhvervsforsikring',cat:'Forsikring',amt:18000,per:'år',vat:0,car:0},{id:9303,name:'Regnskabsprogram',cat:'Programmer og abonnementer',amt:450,per:'md',vat:25,car:0},{id:9304,name:'Leasing varevogn 1',cat:'Leasing',amt:4500,per:'md',vat:25,car:9201}];
+S.staff.forEach(s=>{if(s.wage==null)Object.assign(s,{wage:/lærling/i.test(s.name)?120:250,hrs:160,pen:8,fer:12.5,sh:4,atp:100})});
+S.bilag.forEach(b=>{if(b.cat==null){b.cat=/brændstof|diesel|benzin/i.test(b.t||'')?'Brændstof':'Materialer';b.car=b.cat==='Brændstof'?S.cars[0].id:0}});
+if(!S.carDemo){S.carDemo=1;const p=(m,d)=>YR+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');[[10,3,'Shell',1850,9201],[10,21,'Q8',1620,9202],[11,9,'Shell',1980,9201]].forEach(([m,d,v,a,c])=>S.bilag.push({id:S.nextId++,d:p(m,d),v,t:'Diesel',amt:a,vat:25,cid:0,cat:'Brændstof',car:c}))}
+let et='over';
+const mo=x=>x.per==='md'?x.amt:x.per==='kv'?x.amt/3:x.amt/12;
+const carOpts=()=>S.cars.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+const carName=id=>(S.cars.find(c=>c.id==id)||{name:'–'}).name;
+S.invoices=S.invoices||[];S.invNo=S.invNo||1001;S.co=S.co||{name:'',cvr:'',addr:'',bank:'',terms:14};
+let vi=0,ifl='alle';
+const invById=id=>S.invoices.find(x=>x.id===id),invNo=id=>{const i=invById(id);return i?i.nr:'–'},fdt=s=>s?s.split('-').reverse().join('-'):'–';
+const dueOf=i=>iso(addD(pd(i.date||iso(new Date())),i.terms||14)),invSt=i=>i.status==='sendt'&&dueOf(i)<iso(new Date())?'forfalden':i.status,SL={kladde:'Kladde',sendt:'Sendt',forfalden:'Forfalden',betalt:'Betalt'};
+const invLabel=id=>{const i=invById(id);return i?SL[invSt(i)]:''},invTot=i=>{const ex=i.lines.reduce((t,l)=>t+l.q*l.p,0);return{ex,vat:ex*.25,tot:ex*1.25}};
+const badge=s=>`<span class="bd ${s==='betalt'?'ok':s==='forfalden'?'bad':s==='sendt'?'wait':''}">${SL[s]}</span>`;
+function syncInv(i){const c=S.cases.find(x=>x.id===i.cid);if(c)c.value=Math.round(invTot(i).ex)}
+function createInvoice(c){const lines=[];let hs=0,hl=0;c.log.forEach(x=>{if(x.k==='t'){if(x.r==='s')hs+=x.h;else hl+=x.h}});
+if(c.price!=='overslag'&&c.value)lines.push({t:'Aftalt pris iht. tilbud: '+c.title,q:1,u:'stk',p:c.value});
+else{if(hs)lines.push({t:'Svendetimer',q:hs,u:'t',p:S.rates.s});if(hl)lines.push({t:'Lærlingetimer',q:hl,u:'t',p:S.rates.l});const mm={};c.log.forEach(x=>{if(x.k==='m')mm[x.m]=(mm[x.m]||0)+x.q});Object.keys(mm).forEach(k=>{const m=mat(k);lines.push({t:m.desc,q:mm[k],u:m.unit,p:m.sale})});const ak=actual(c);if(ak.km)lines.push({t:'KM kørsel',q:ak.km,u:'km',p:kmRate().sale})}
+if(!lines.length)lines.push({t:c.title,q:1,u:'stk',p:0});
+const i={id:S.nextId++,nr:YR+'-'+(S.invNo++),cid:c.id,cu:c.cid,date:iso(new Date()),terms:S.co.terms||14,lines,status:'kladde',ch:'',sent:'',paid:''};
+S.invoices.push(i);c.invId=i.id;c.invoice=today();c.invM=new Date().getMonth();c.stage=Math.max(c.stage,6);syncInv(i);return i}
+function totHtml(i){const t=invTot(i);return `<table style="min-width:0;margin-left:auto;width:auto"><tr><td>I alt ekskl. moms</td><td class="num">${kr(t.ex)}</td></tr><tr><td>Moms 25 %</td><td class="num">${kr(t.vat)}</td></tr><tr><td><b>At betale</b></td><td class="num"><b>${kr(t.tot)}</b></td></tr></table>`}
+function invList(){const T=iso(new Date()),all=S.invoices,open=all.filter(i=>i.status==='sendt'),ovd=open.filter(i=>dueOf(i)<T),sum=a=>a.reduce((t,i)=>t+invTot(i).tot,0),paidY=all.filter(i=>i.status==='betalt'&&(i.paid||'').slice(0,4)==YR);
+const ready=S.cases.filter(c=>c.price!=='intern'&&(c.stage===5||c.stage===6)&&!c.invId&&!c.invoice),rows=all.filter(i=>ifl==='alle'||invSt(i)===ifl).sort((a,b)=>b.id-a.id),cn=id=>(S.customers.find(x=>x.id===id)||{name:'–'}).name,ct=id=>(S.cases.find(x=>x.id===id)||{title:'–'}).title,co=S.co;
+return `<h1>Fakturaer</h1><p class="sub">Når en opgave er færdig, laver du fakturaen her.</p>
+<div class="kpis">${kpi('Udestående',kr(sum(open)))}${kpi('Heraf forfaldent',kr(sum(ovd)))}${kpi('Betalt i år',kr(sum(paidY)))}${kpi('Kladder',all.filter(i=>i.status==='kladde').length)}</div>
+<div class="panel"><h2>Klar til fakturering</h2>${ready.length?`<table><tr><th>Sag</th><th>Kunde</th><th>Fase</th><th class="num">Værdi</th><th></th></tr>${ready.map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(cn(c.cid))}</td><td>${STAGES[c.stage]}</td><td class="num">${kr(c.value)}</td><td><button class="btn" data-mkinv="${c.id}">Opret faktura</button></td></tr>`).join('')}</table>`:'<div class="empty">Ingen færdige opgaver venter på en faktura. Sager i fasen Udførelse dukker op her.</div>'}</div>
+<div class="panel"><h2>Alle fakturaer</h2><p><label>Vis <select id="ifl">${[['alle','Alle'],['kladde','Kladder'],['sendt','Sendt'],['forfalden','Forfaldne'],['betalt','Betalt']].map(([v,l])=>`<option value="${v}" ${ifl===v?'selected':''}>${l}</option>`).join('')}</select></label></p>${rows.length?`<table><tr><th>Nr.</th><th>Dato</th><th>Kunde</th><th>Sag</th><th class="num">Inkl. moms</th><th>Forfald</th><th>Status</th><th></th></tr>${rows.map(i=>`<tr><td>${esc(i.nr)}</td><td>${fdt(i.date)}</td><td>${esc(cn(i.cu))}</td><td>${esc(ct(i.cid))}</td><td class="num">${kr(invTot(i).tot)}</td><td>${i.status==='betalt'?'–':fdt(dueOf(i))}</td><td>${badge(invSt(i))}</td><td><button class="btn ghost" data-vi="${i.id}">Åbn</button></td></tr>`).join('')}</table>`:'<div class="empty">Ingen fakturaer endnu.</div>'}</div>
+<div class="panel"><h2>Dine fakturaoplysninger</h2><form class="row" id="fco"><label>Firmanavn <input name="name" value="${esc(co.name)}"></label><label>CVR <input name="cvr" value="${esc(co.cvr)}"></label><label>Adresse <input name="addr" value="${esc(co.addr)}"></label><label>Bank (reg.nr. og konto) <input name="bank" value="${esc(co.bank)}"></label><label>Betalingsfrist <select name="terms">${[8,14,30].map(n=>`<option value="${n}" ${co.terms===n?'selected':''}>${n} dage</option>`).join('')}</select></label><button class="btn">Gem</button></form><p class="sub">Oplysningerne står på alle fakturaer.</p></div>`}
+function invDetail(i){const c=S.cases.find(x=>x.id===i.cid)||{title:'–'},cu=S.customers.find(x=>x.id===i.cu)||{name:'–'},ed=i.status==='kladde',co=S.co,st=invSt(i);
+const inp=(k,x,v,t,w)=>ed?`<input data-il="${i.id}:${x}:${k}" type="${t}" value="${esc(v)}" ${t==='number'?'step="any" min="0"':''} style="${w}">`:esc(v);
+return `<button class="btn ghost" data-vi="0">← Alle fakturaer</button><div class="panel" style="margin-top:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px"><div><h1 style="margin:0">Faktura ${esc(i.nr)}</h1><p>${badge(st)}</p><p><b>${esc(co.name||'Dit firma')}</b><br>${esc(co.addr||'')}${co.cvr?'<br>CVR '+esc(co.cvr):''}</p></div><div><p><b>${esc(cu.name)}</b><br>${esc(cu.contact||'')}${cu.addr?'<br>'+esc(cu.addr):''}${cu.zip||cu.city?'<br>'+esc((cu.zip||'')+' '+(cu.city||'')):''}${cu.cvr?'<br>CVR '+esc(cu.cvr):''}</p><p class="sub">Sag: ${esc(c.title)}</p></div></div>
+<p>Fakturadato: ${ed?`<input type="date" data-ih="${i.id}:date" value="${i.date}">`:fdt(i.date)} · Betalingsfrist: ${ed?`<select data-ih="${i.id}:terms">${[8,14,30].map(n=>`<option value="${n}" ${i.terms===n?'selected':''}>${n} dage</option>`).join('')}</select>`:i.terms+' dage'} · Forfald: <b id="idue">${fdt(dueOf(i))}</b></p>
+<table><tr><th>Beskrivelse</th><th class="num">Antal</th><th>Enhed</th><th class="num">Pris</th><th class="num">Beløb</th><th></th></tr>${i.lines.map((l,x)=>`<tr><td>${inp('t',x,l.t,'text','width:100%;min-width:200px')}</td><td class="num">${inp('q',x,l.q,'number','width:80px')}</td><td>${inp('u',x,l.u,'text','width:60px')}</td><td class="num">${inp('p',x,l.p,'number','width:100px')}</td><td class="num" id="la${x}">${kr(l.q*l.p)}</td><td>${ed?`<button class="btn ghost" data-ild="${i.id}:${x}">×</button>`:''}</td></tr>`).join('')}</table>${ed?`<p><button class="btn ghost" data-ila="${i.id}">+ Tilføj tom linje</button> <select id="iadd">${S.ydelser.map(y=>`<option value="y${y.id}">${esc(y.name)} (${kr(y.sale)})</option>`).join('')}${S.materials.map(m=>`<option value="m${m.id}">${esc(m.desc)} (${kr(m.sale)})</option>`).join('')}</select> <button class="btn ghost" data-iadd="${i.id}">Tilføj</button></p>`:''}
+<div id="itot">${totHtml(i)}</div>${co.bank?`<p class="sub">Betales til ${esc(co.bank)}. Angiv fakturanr. ${esc(i.nr)}.</p>`:''}</div>
+<div class="panel">${ed?`<select id="ich"><option>e-mail</option><option>EAN</option></select> <button class="btn" data-isend="${i.id}">Markér som sendt</button> <button class="btn ghost" data-iprint="1">Print / gem som PDF</button> <button class="btn ghost" data-idel="${i.id}">Slet kladde</button><p class="sub">Fakturaen sendes ikke automatisk endnu. Send den selv, og markér den som sendt her. Når den er sendt, kan linjerne ikke ændres.</p>`:`<p>Sendt via ${esc(i.ch||'')} den ${fdt(i.sent)}.${i.status==='betalt'?' Betalt den '+fdt(i.paid)+'.':''}</p>${i.status!=='betalt'?`<button class="btn" data-ipaid="${i.id}">Markér som betalt</button> `:''}<button class="btn ghost" data-iprint="1">Print / gem som PDF</button>`}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+if(D.vi!=null){vi=+D.vi;cur='faktura';oc=null;nc=false;nr=false;draw();return}
+if(D.mkinv){const c=S.cases.find(x=>x.id==D.mkinv);if(c){const i=createInvoice(c);vi=i.id;save();draw()}return}
+if(D.ild){const[id,x]=D.ild.split(':'),i=invById(+id);if(i&&i.status==='kladde'){i.lines.splice(+x,1);syncInv(i);save();redraw()}return}
+if(D.ila){const i=invById(+D.ila);if(i&&i.status==='kladde'){i.lines.push({t:'',q:1,u:'stk',p:0});save();redraw()}return}
+if(D.idel){const i=invById(+D.idel);if(i&&i.status==='kladde'){const c=S.cases.find(x=>x.id===i.cid);if(c){c.invId=0;c.invoice='';if(c.stage===6)c.stage=5}S.invoices=S.invoices.filter(x=>x!==i);vi=0;save();draw()}return}
+if(D.isend){const i=invById(+D.isend);if(i){i.status='sendt';i.ch=document.getElementById('ich').value;i.sent=iso(new Date());save();redraw()}return}
+if(D.ipaid){const i=invById(+D.ipaid);if(i){i.status='betalt';i.paid=iso(new Date());save();redraw()}return}
+if(D.iprint){try{window.print()}catch(x){}}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+if(d.il){const[id,x,k]=d.il.split(':'),i=invById(+id);if(!i||i.status!=='kladde')return;const l=i.lines[+x];l[k]=(k==='q'||k==='p')?(+t.value||0):t.value;syncInv(i);save();const el=document.getElementById('la'+x);if(el)el.textContent=kr(l.q*l.p);const it=document.getElementById('itot');if(it)it.innerHTML=totHtml(i)}
+if(d.ih){const[id,k]=d.ih.split(':'),i=invById(+id);if(!i||i.status!=='kladde')return;i[k]=k==='terms'?+t.value:(t.value||iso(new Date()));save();const du=document.getElementById('idue');if(du)du.textContent=fdt(dueOf(i))}
+if(t.id==='ifl'){ifl=t.value;redraw()}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fco')return;const d=Object.fromEntries(new FormData(f));S.co={name:d.name||'',cvr:d.cvr||'',addr:d.addr||'',bank:d.bank||'',terms:+d.terms||14};save();redraw()});
+if(!S.ydelser){const Y=[['500','Timepris - Service','3',550,280,'t'],['501','Timepris - Tømrer','3',496,280,'t'],['504','Leje af Arbejdskraft','3',420,280,'t'],['505','Ekstra arbejde','1',0,0,'stk'],['508','Indlejet arbejde','3',0,0,'t'],['509','D.A - Blik & Montage','3',200,200,'t'],['510','Service Vogn','3',175,0,'stk'],['511','KM','10',3.94,3.94,'km'],['520','Tilbud','1',0,0,'stk'],['521','Aconto','1',0,0,'stk'],['530','Energi- & Miljøtillæg','3',65,0,'stk'],['531','Bortskaffelse af affald','3',1200,0,'stk'],['1000','Materiale','1',0,0,'stk'],['2000','Opkrævnig af husleje','1',0,0,'stk']];S.ydelser=Y.map(([nr,name,grp,sale,cost,unit],k)=>({id:9401+k,nr,name,grp,sale,cost,unit}));S.rateMap={s:9402,l:0,k:9408}}
+S.rateMap=S.rateMap||{s:0,l:0,k:0};
+function applyRates(){const g=k=>S.ydelser.find(y=>y.id===S.rateMap[k]),s=g('s'),l=g('l');if(s){S.rates.s=s.sale;if(s.cost)S.rates.sc=s.cost}if(l){S.rates.l=l.sale;if(l.cost)S.rates.lc=l.cost}}
+function kmRate(){const k=S.ydelser.find(y=>y.id===S.rateMap.k);return k?{sale:k.sale,cost:k.cost||0}:{sale:0,cost:0}}
+applyRates();
+let mt='mat',ymsg='';
+function parseCSV(t){const L=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(L.length<2)return[];const dl=(L[0].match(/;/g)||[]).length>=(L[0].match(/,/g)||[]).length?';':',';
+const sp=l=>{const r=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===dl&&!q){r.push(c);c=''}else c+=ch}r.push(c);return r.map(s=>s.trim())};
+const H=sp(L[0]).map(h=>h.toLowerCase().replace(/[^a-zæøå]/g,'')),ix=n=>H.findIndex(h=>h.startsWith(n)),num=s=>{s=(s||'').replace(/\s/g,'');if(!s)return 0;return parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s)||0};
+const iN=ix('nr'),iV=ix('navn'),iG=ix('gruppe'),iS=ix('salgspris'),iK=ix('kostpris'),iE=ix('enhed'),gu=n=>/timepris|arbejd|leje/i.test(n)?'t':/^km$/i.test(n)?'km':'stk';
+return L.slice(1).map(sp).filter(r=>iV>=0&&r[iV]).map(r=>({nr:iN>=0?r[iN]:'',name:r[iV],grp:iG>=0?r[iG]:'',sale:num(r[iS]),cost:num(r[iK]),unit:iE>=0&&r[iE]?r[iE]:gu(r[iV])}))}
+function matTabs(){return `<p><button class="btn${mt==='mat'?'':' ghost'}" data-mt="mat">Materialer</button> <button class="btn${mt==='yd'?'':' ghost'}" data-mt="yd">Ydelser og satser</button></p>`}
+function ydView(){const opt=(k,none)=>`<select data-rate="${k}">${none?`<option value="0">${none}</option>`:''}${S.ydelser.map(y=>`<option value="${y.id}" ${S.rateMap[k]===y.id?'selected':''}>${esc(y.nr)} ${esc(y.name)} (${kr(y.sale)})</option>`).join('')}</select>`;
+return `<h1>Ydelser og satser</h1><p class="sub">Timepriser, kørsel og tillæg. Satserne bruges til overslag, tilbud og fakturaer.</p>${matTabs()}
+<div class="panel"><h2>Satser der bruges automatisk</h2><div class="fgrid"><label>Svendetime${opt('s')}</label><label>Lærlingetime${opt('l','Egen sats ('+kr(S.rates.l)+')')}</label><label>Kørsel pr. km${opt('k')}</label></div><p class="sub">Svend: salgspris ${kr(S.rates.s)}, kostpris ${kr(S.rates.sc)}. Lærling: salgspris ${kr(S.rates.l)}, kostpris ${kr(S.rates.lc)}. Kørsel: ${kr(kmRate().sale)} pr. km.</p></div>
+<div class="panel"><h2>Ydelser</h2><form class="row" id="fy"><input name="nr" placeholder="Nr." size="6"><input name="name" placeholder="Navn" required><input name="grp" placeholder="Gruppe" size="6"><select name="unit"><option>t</option><option>km</option><option>stk</option></select><input name="sale" type="number" step="0.01" min="0" placeholder="Salgspris" required><input name="cost" type="number" step="0.01" min="0" placeholder="Kostpris"><button class="btn">Tilføj</button></form>
+<p><button class="btn ghost" id="ycb" type="button">Importér fra e-conomic (CSV)</button><input type="file" id="ycsv" accept=".csv,text/csv,.txt" hidden> ${ymsg?esc(ymsg):''}</p>
+<table><tr><th>Nr.</th><th>Navn</th><th>Gruppe</th><th>Enhed</th><th class="num">Salgspris</th><th class="num">Kostpris</th><th></th></tr>${S.ydelser.map(y=>`<tr>${[['nr',70,'text'],['name',200,'text'],['grp',50,'text'],['unit',50,'text'],['sale',90,'number'],['cost',90,'number']].map(([f,w,t])=>`<td ${t==='number'?'class="num"':''}><input data-yf="${y.id}:${f}" type="${t}" ${t==='number'?'step="0.01" min="0"':''} value="${esc(String(y[f]==null?'':y[f]))}" style="width:${w}px"></td>`).join('')}<td><button class="btn ghost" data-yd="${y.id}">Slet</button></td></tr>`).join('')}</table></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+if(D.mt){mt=D.mt;redraw();return}
+if(b.id==='ycb'){document.getElementById('ycsv').click();return}
+if(D.yd){S.ydelser=S.ydelser.filter(y=>y.id!=D.yd);save();redraw();return}
+if(D.iadd){const i=invById(+D.iadd);if(i&&i.status==='kladde'){const v=document.getElementById('iadd').value,id=+v.slice(1),it=v[0]==='y'?S.ydelser.find(y=>y.id===id):S.materials.find(m=>m.id===id);if(it){i.lines.push({t:it.name||it.desc,q:1,u:it.unit||'stk',p:it.sale});syncInv(i);save();redraw()}}}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+if(d.rate){S.rateMap[d.rate]=+t.value;applyRates();save();redraw()}
+if(d.yf){const[id,f]=d.yf.split(':'),y=S.ydelser.find(x=>x.id==id);if(y){y[f]=(f==='sale'||f==='cost')?(+t.value||0):t.value;applyRates();save()}}
+if(t.id==='ycsv'){const fl=t.files[0];t.value='';if(fl)fl.text().then(tx=>{const rows=parseCSV(tx);let n=0;rows.forEach(r=>{const ex=r.nr&&S.ydelser.find(y=>String(y.nr)===r.nr);if(ex)Object.assign(ex,{name:r.name,grp:r.grp||ex.grp,sale:r.sale,cost:r.cost});else S.ydelser.push(Object.assign({id:S.nextId++},r));n++});ymsg=n?n+' varer importeret.':'Ingen varer fundet i filen. Tjek, at den har kolonnerne Nr., Navn, Salgspris og Kostpris.';applyRates();save();redraw()}).catch(()=>{ymsg='Filen kunne ikke læses.';redraw()})}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fy')return;const d=Object.fromEntries(new FormData(f));S.ydelser.push({id:S.nextId++,nr:d.nr||'',name:d.name,grp:d.grp||'',unit:d.unit,sale:+d.sale||0,cost:+d.cost||0});save();redraw()});
+S.ui=S.ui||{style:'portal',theme:'auto',accent:null};
+const ICON={overblik:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',kunder:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',sager:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',plan:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bilag:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',faktura:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',oekonomi:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',materialer:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',udseende:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||''}</svg>`;
+function applyUI(){const r=document.documentElement,u=S.ui;r.dataset.style=u.style;if(u.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=u.theme;
+if(u.accent){const h=u.accent.replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;r.style.setProperty('--accent',u.accent);r.style.setProperty('--accentink',L>.62?'#1d2a33':'#fff')}else{r.style.removeProperty('--accent');r.style.removeProperty('--accentink')}}
+function topbar(){const t=document.getElementById('top');if(!t)return;t.innerHTML=`<span>${esc((S.co&&S.co.name)||'Dit firma')} / <b>${VIEWS[cur]}</b></span><button class="iconbtn" data-dark="1" aria-label="Skift mellem lys og mørk"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>`}
+function hdr(){const d=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return S.ui.style==='portal'?`<p class="sub" style="margin:0 0 4px">${esc(d.charAt(0).toUpperCase()+d.slice(1))}</p><h1>Velkommen til ${esc((S.co&&S.co.name)||'MesterLog')}</h1><p class="sub">Her er overblik over din virksomhed.</p>`:`<h1>Overblik</h1><p class="sub">Hele virksomheden på én side.</p>`}
+function attn(){const T=iso(new Date()),vis=S.tasks.filter(t=>t.t==='Kundebesøg'&&t.date>=T&&t.date<=iso(addD(new Date(),7))).length,ov=S.invoices.filter(i=>invSt(i)==='forfalden').length,ready=S.cases.filter(c=>c.price!=='intern'&&(c.stage===5||c.stage===6)&&!c.invId&&!c.invoice).length,kl=S.invoices.filter(i=>i.status==='kladde').length;
+const it=[[vis,'kundebesøg de næste 7 dage','plan'],[S.inbox.length,'bilag venter på registrering','bilag'],[ready,'færdige opgaver klar til fakturering','faktura'],[ov,'forfaldne fakturaer','faktura'],[kl,'fakturakladder','faktura']].filter(x=>x[0]>0);
+return `<div class="panel"><h2>Kræver din opmærksomhed</h2>${it.length?`<div style="display:flex;flex-wrap:wrap;gap:18px">${it.map(([n,t,v])=>`<div><b style="font-size:20px">${n}</b> <span class="sub" style="margin:0">${t}</span> <button class="btn ghost" data-v="${v}">Åbn</button></div>`).join('')}</div>`:'<div class="empty">Alt er styr på lige nu.</div>'}</div>`}
+function udView(){const u=S.ui,sw=[[null,'Standard'],['#2f5fd0','Blå'],['#1a9a5a','Grøn'],['#c4472d','Rød'],['#34404c','Grafit'],['#f2b01e','Gul']],opt=(k,v,l)=>`<button class="btn${u[k]===v?'':' ghost'}" data-ui="${k}:${v}">${l}</button>`;
+return `<h1>Udseende</h1><p class="sub">Vælg, hvordan MesterLog ser ud. Det gælder kun i din browser.</p>
+<div class="panel"><h2>Stil</h2><p>${opt('style','portal','Portal (lys og enkel)')} ${opt('style','workshop','Værksted (original)')}</p></div>
+<div class="panel"><h2>Lys eller mørk</h2><p>${opt('theme','auto','Automatisk')} ${opt('theme','light','Lys')} ${opt('theme','dark','Mørk')}</p></div>
+<div class="panel"><h2>Accentfarve</h2><p style="display:flex;gap:10px;flex-wrap:wrap">${sw.map(([c,l])=>`<button class="btn${u.accent===c?'':' ghost'}" data-ui="accent:${c}" style="${c?'border-left:14px solid '+c:''}">${l}</button>`).join('')}</p></div>
+<div class="panel"><h2>Sikkerhedskopi</h2><p class="sub">Gem alle dine data i en fil, eller læs en fil ind igen. Billeder og vedhæftede bilag følger ikke med, kun oplysningerne.</p><p><button class="btn" data-bk="exp">Eksportér data</button> <button class="btn ghost" data-bk="pick" type="button">Importér data</button><input type="file" id="bkf" accept=".json,application/json" hidden></p>${bkMsg?`<p class="${bkOk?'pos':'neg'}">${esc(bkMsg)}</p>`:''}${bkPend?`<p><b>Filen indeholder ${bkPend.cases.length} sager og ${bkPend.customers.length} kunder.</b> Dine nuværende data bliver overskrevet.</p><button class="btn" data-bk="ok">Overskriv mine data</button> <button class="btn ghost" data-bk="no">Annullér</button>`:''}</div>
+<div class="panel"><h2>Firma i menuen</h2><form class="row" id="fcu"><label>Firmanavn <input name="name" value="${esc(S.co.name||'')}"></label><label>CVR <input name="cvr" value="${esc(S.co.cvr||'')}"></label><button class="btn">Gem</button></form></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+if(D.dark){const eff=S.ui.theme==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):S.ui.theme;S.ui.theme=eff==='dark'?'light':'dark';save();redraw();return}
+if(D.ui){const i=D.ui.indexOf(':'),k=D.ui.slice(0,i),v=D.ui.slice(i+1);S.ui[k]=v==='null'?null:v;save();redraw()}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fcu')return;const d=Object.fromEntries(new FormData(f));S.co.name=d.name||'';S.co.cvr=d.cvr||'';save();redraw()});
+const DW=[['attn','Kræver din opmærksomhed','panel','full'],['k_oms','Omsætning i år','kpi'],['k_maal','Mål for året','kpi'],['k_ordre','Ordrebeholdning','kpi'],['k_tilbud','Åbne tilbud','kpi'],['k_hit','Tilbuds-hitrate','kpi'],['k_aktive','Aktive sager','kpi'],['k_ud','Udestående fakturaer','kpi'],['k_moms','Moms (valgt periode)','kpi'],['maal','Omsætningsmål','panel','full'],['moms','Momsafregning','panel','half'],['besog','Kommende kundebesøg','panel','half'],['sager','Sager i gang','panel','full']];
+let dedit=false;
+function dashState(){const D=S.dash=S.dash||{order:[],hidden:['k_ud','k_moms'],size:{}};D.size=D.size||{};D.hidden=D.hidden||[];D.order=(D.order||[]).filter(id=>DW.some(w=>w[0]===id));DW.forEach(w=>{if(!D.order.includes(w[0]))D.order.push(w[0])});return D}
+function dashWidgets(){const s=stats(),mo=NOW.getMonth(),PR=range(),qc=S.cases.filter(c=>c.stage>=6&&im(c)>=PR[0]&&im(c)<=PR[1]),sales=qc.reduce((t,c)=>t+c.value,0),bl=bilagIn(PR),buy=bl.reduce((t,b)=>t+b.amt,0),sv=sales*.25,kv=bl.reduce((t,b)=>t+b.amt*b.vat/100,0),pay=sv-kv,ytd=S.cases.filter(c=>c.stage>=6).reduce((t,c)=>t+c.value,0),diff=ytd-S.goal*(mo+1)/12,act=S.cases.filter(x=>x.stage<7).sort((a,b)=>b.stage-a.stage).slice(0,6),open=S.invoices.filter(i=>i.status==='sendt'),T=iso(new Date());
+const vis=S.tasks.filter(t=>t.t==='Kundebesøg'&&t.date>=T).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,5),W={};
+W.attn=attn();W.k_oms=kpi('Omsætning i år',kr(ytd));W.k_maal=kpi('Mål for året',kr(S.goal));W.k_ordre=kpi('Ordrebeholdning',kr(s.backlog));W.k_tilbud=kpi('Åbne tilbud',kr(s.offers));W.k_hit=kpi('Tilbuds-hitrate',s.hit+' %');W.k_aktive=kpi('Aktive sager',s.active);
+W.k_ud=kpi('Udestående fakturaer',kr(open.reduce((t,i)=>t+invTot(i).tot,0)));W.k_moms=kpi(pay>=0?'Moms til betaling':'Moms til gode',kr(Math.abs(pay)));
+W.maal=`<div class="panel"><h2>Omsætningsmål</h2><form class="row" id="fg"><label>Forventet omsætning i år, ekskl. moms <input name="goal" type="number" min="0" step="1000" value="${S.goal}"></label><button class="btn">Gem mål</button></form>${chart()}${S.goal?`<p><b class="${diff>=0?'pos':'neg'}">${diff>=0?'Du er '+kr(diff)+' foran planen':'Du er '+kr(-diff)+' bagud i forhold til planen'}</b> · ${Math.round(ytd/S.goal*100)} % af årsmålet er nået.</p>`:''}</div>`;
+W.moms=`<div class="panel"><h2>Momsafregning, ${PR[2]}</h2><p><label>Periode <select id="per">${[['måned','Måned'],['kvartal','Kvartal'],['halvår','Halvår'],['år','År']].map(([v,l])=>`<option value="${v}" ${S.period===v?'selected':''}>${l}</option>`).join('')}</select></label></p><table><tr><th></th><th class="num">Beløb ekskl. moms</th><th class="num">Moms</th></tr><tr><td>Salg (fakturerede sager)</td><td class="num">${kr(sales)}</td><td class="num">${kr(sv)}</td></tr><tr><td>Køb (${bl.length} bilag)</td><td class="num">${kr(buy)}</td><td class="num">${kr(kv)}</td></tr><tr><td><b>${pay>=0?'Moms til betaling':'Moms til gode'}</b></td><td></td><td class="num"><b class="${pay>=0?'neg':'pos'}">${kr(Math.abs(pay))}</b></td></tr></table><br><button class="btn" data-v="bilag">Læg bilag ind</button><p class="sub">Salgsmoms er 25 % af de fakturerede sager i perioden. Købsmoms kommer fra de bilag, du har lagt ind.</p></div>`;
+W.besog=`<div class="panel"><h2>Kommende kundebesøg</h2>${vis.length?`<table><tr><th>Dato</th><th>Kunde</th><th>Sag</th></tr>${vis.map(t=>{const c=S.cases.find(x=>x.id===t.cid)||{};return `<tr><td>${fdt(t.date)}${t.time?' '+esc(t.time):''}</td><td>${esc(cust(c.cid))}</td><td>${esc(c.title||'–')}</td></tr>`}).join('')}</table>`:'<div class="empty">Ingen planlagte kundebesøg.</div>'}</div>`;
+W.sager=`<div class="panel"><h2>Sager i gang</h2><table><tr><th>Sag</th><th>Kunde</th><th>Fase</th><th class="num">Værdi</th></tr>${act.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(cust(x.cid))}</td><td>${STAGES[x.stage]}</td><td class="num">${kr(x.value)}</td></tr>`).join('')}</table></div>`;return W}
+function dhdr(){return `<div class="dhead"><div>${hdr()}</div><div class="dbtn"><button class="btn ghost" data-dedit="1">${dedit?'Færdig':'Tilpas dashboard'}</button>${dedit?' <button class="btn ghost" data-dreset="1">Nulstil</button>':''}</div></div>${dedit?'<p class="sub">Træk kortene rundt, eller brug pilene. Tryk på Færdig, når du er tilfreds.</p>':''}`}
+function dashView(){const D=dashState(),W=dashWidgets(),ed=dedit,meta=id=>DW.find(w=>w[0]===id),size=id=>{const m=meta(id);return m[2]==='kpi'?'s1':(D.size[id]||m[3])==='half'?'s2':'s4'},vis=D.order.filter(id=>!D.hidden.includes(id)),hid=D.hidden.filter(id=>meta(id));
+const card=id=>`<div class="wg ${size(id)}${ed?' ed':''}" data-id="${id}" ${ed?'draggable="true"':''}>${ed?`<div class="wtool"><span class="sub" style="margin:0">${esc(meta(id)[1])}</span><button class="btn ghost" data-dm="${id}:-1" aria-label="Flyt frem">←</button><button class="btn ghost" data-dm="${id}:1" aria-label="Flyt tilbage">→</button>${meta(id)[2]==='panel'?`<button class="btn ghost" data-dsz="${id}">${size(id)==='s4'?'Halv bredde':'Fuld bredde'}</button>`:''}<button class="btn ghost" data-dh="${id}">Skjul</button></div>`:''}${W[id]}</div>`;
+return `${dhdr()}<div class="dgrid">${vis.map(card).join('')}</div>${ed&&hid.length?`<div class="panel" style="margin-top:16px"><h2>Skjulte kort</h2><p>${hid.map(id=>`<button class="btn ghost" data-ds="${id}">+ ${esc(meta(id)[1])}</button>`).join(' ')}</p></div>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur!=='overblik')return;const D=b.dataset,St=dashState();
+if(D.dedit){dedit=!dedit;redraw();return}
+if(D.dreset){S.dash=null;save();redraw();return}
+if(D.dh){if(!St.hidden.includes(D.dh))St.hidden.push(D.dh)}
+else if(D.ds){St.hidden=St.hidden.filter(x=>x!==D.ds)}
+else if(D.dsz){const m=DW.find(w=>w[0]===D.dsz),cs=St.size[D.dsz]||m[3];St.size[D.dsz]=cs==='half'?'full':'half'}
+else if(D.dm){const[id,d]=D.dm.split(':'),o=St.order,i=o.indexOf(id),st=+d;let j=i+st;while(j>=0&&j<o.length&&St.hidden.includes(o[j]))j+=st;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]]}
+else return;save();redraw()});
+document.addEventListener('dragstart',e=>{const w=e.target.closest&&e.target.closest('.wg[draggable]');if(w&&!e.target.closest('input,select,textarea')){e.dataTransfer.setData('text/plain','wg:'+w.dataset.id);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{if(cur!=='overblik')return;document.querySelectorAll('.wg.dov').forEach(x=>x.classList.remove('dov'));const w=e.target.closest&&e.target.closest('.wg');if(w)w.classList.add('dov')});
+document.addEventListener('drop',e=>{if(cur!=='overblik'||!e.dataTransfer)return;const v=e.dataTransfer.getData('text/plain');if(!v.startsWith('wg:'))return;const from=v.slice(3),w=e.target.closest('.wg');if(!w||w.dataset.id===from)return;const o=dashState().order,fi=o.indexOf(from),ti=o.indexOf(w.dataset.id);o.splice(fi,1);const t2=o.indexOf(w.dataset.id);o.splice(fi<ti?t2+1:t2,0,from);save();redraw()});
+function bnav(){const main=['overblik','sager','plan','bilag'],rest=['kunder','medarbejdere','faktura','oekonomi','materialer','udseende'];
+document.getElementById('bnav').innerHTML=main.map(k=>`<button data-v="${k}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${k==='plan'?'Kalender':VIEWS[k]}</span></button>`).join('')+`<button data-more="1" ${rest.includes(cur)?'aria-current="page"':''}><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mere</span></button>`;
+const m=document.getElementById('more');m.hidden=true;m.innerHTML=rest.map(k=>`<button data-v="${k}">${svg(k)}<span>${VIEWS[k]}</span></button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.more){const m=document.getElementById('more');m.hidden=!m.hidden}});
+S.staffArch=S.staffArch||[];
+ICON.medarbejdere='<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>';
+const allStaff=()=>S.staff.concat(S.staffArch),roleOf=s=>s.role||(/lærling/i.test(s.name)?'l':'s'),empName=id=>(allStaff().find(s=>s.id===id)||{name:'–'}).name;
+function ecost(x){const s=x.e&&allStaff().find(z=>z.id===x.e);if(s&&s.hrs>0&&s.wage>0)return wcost(s).t/s.hrs;return S.rates[x.r+'c']}
+function ldate(s){if(!s)return null;let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);return m?new Date(+m[3],+m[2]-1,+m[1],12):null}
+function hrs(match){const T=new Date(),w0=(()=>{const m=monOf(T);m.setHours(0,0,0,0);return m})(),w1=addD(w0,7),r={w:0,m:0,y:0,t:0};S.cases.forEach(c=>c.log.forEach(x=>{if(x.k!=='t'||!match(x))return;const d=ldate(x.iso||x.d);r.t+=x.h;if(d){if(d.getFullYear()===T.getFullYear()){r.y+=x.h;if(d.getMonth()===T.getMonth())r.m+=x.h}if(d>=w0&&d<w1)r.w+=x.h}}));return r}
+const th=n=>(Math.round(n*100)/100).toLocaleString('da-DK')+' t';
+let stf=0,semp='',smsg='',pv=null,pday='';
+function empForm(s){const v=(k,d)=>esc(String(s&&s[k]!=null?s[k]:d)),f=(l,n,d,x='')=>`<label>${l}<input name="${n}" value="${v(n,d)}" ${x}></label>`;
+return `<form id="fem">${s?`<input type="hidden" name="id" value="${s.id}">`:''}<h3>${s?'Rediger '+esc(s.name):'Ny medarbejder'}</h3><div class="fgrid">${f('Navn','name','','required')}<label>Rolle<select name="role"><option value="s" ${s&&roleOf(s)==='l'?'':'selected'}>Svend</option><option value="l" ${s&&roleOf(s)==='l'?'selected':''}>Lærling</option></select></label>${f('Titel eller fag','title','')}${f('Telefon','phone','')}${f('E-mail','email','','type="email"')}${f('Ansat fra','start','','type="date"')}${f('Timeløn (kr.)','wage',250,'type="number" min="0" step="0.01"')}${f('Timer pr. måned','hrs',160,'type="number" min="0" step="0.5"')}${f('Feriepenge %','fer',12.5,'type="number" min="0" step="0.5"')}${f('SH-betaling %','sh',4,'type="number" min="0" step="0.5"')}${f('Pension %','pen',8,'type="number" min="0" step="0.5"')}${f('ATP m.m. pr. md (kr.)','atp',100,'type="number" min="0" step="1"')}<label class="wide">Note<textarea name="note" rows="2">${esc((s&&s.note)||'')}</textarea></label></div><p style="margin-top:14px"><button class="btn">${s?'Gem ændringer':'Opret medarbejder'}</button> <button type="button" class="btn ghost" data-sc="1">Annullér</button></p></form>`}
+function empView(){const T=hrs(()=>true),wg=S.staff.reduce((t,s)=>t+wcost(s).t,0),un=hrs(x=>!x.e),cur_=stf==='new'?null:S.staff.find(s=>s.id===stf);
+const row=s=>{const h=hrs(x=>x.e===s.id),ph=s.hrs>0?wcost(s).t/s.hrs:0;return `<tr><td><b>${esc(s.name)}</b><br><small style="color:var(--muted)">${esc(s.title||'')}${s.phone?(s.title?' · ':'')+esc(s.phone):''}</small></td><td>${roleOf(s)==='l'?'Lærling':'Svend'}</td><td class="num"><input data-sf="${s.id}:wage" type="number" min="0" step="1" value="${s.wage||0}" style="width:80px"></td><td class="num">${kr(ph)}</td><td class="num">${th(h.w)}</td><td class="num">${th(h.m)}</td><td class="num">${th(h.y)}</td><td><button class="btn ghost" data-sh="${s.id}">Timer</button> <button class="btn ghost" data-se="${s.id}">Rediger</button> <button class="btn ghost" data-sa="${s.id}">Arkivér</button></td></tr>`};
+let det='';if(semp){const id=semp==='none'?0:+semp,es=[];S.cases.forEach(c=>c.log.forEach(x=>{if(x.k==='t'&&(id?x.e===id:!x.e))es.push({c,x,d:ldate(x.iso||x.d)})}));es.sort((a,b)=>(b.d||0)-(a.d||0));det=`<div class="panel"><h2>Timer: ${esc(id?empName(id):'Ikke tildelt')}</h2>${es.length?`<table><tr><th>Dato</th><th>Sag</th><th class="num">Timer</th><th class="num">Km</th><th>Note</th></tr>${es.slice(0,60).map(r=>`<tr><td>${esc(r.x.d||'')}</td><td>${esc(r.c.title)}</td><td class="num">${th(r.x.h)}</td><td class="num">${r.x.km||0}</td><td>${esc(r.x.note||'')}</td></tr>`).join('')}</table>`:'<div class="empty">Ingen registrerede timer.</div>'}</div>`}
+return `<h1>Medarbejdere</h1><p class="sub">Opret og ret medarbejdere, se timeløn og de timer, de har arbejdet.</p>
+<div class="kpis">${kpi('Aktive medarbejdere',S.staff.length)}${kpi('Timer denne måned',th(T.m))}${kpi('Timer i år',th(T.y))}${kpi('Lønomkostning pr. måned',kr(wg))}</div>
+${stf?`<div class="panel">${empForm(cur_)}</div>`:'<p><button class="btn" data-sn="1">+ Ny medarbejder</button></p>'}${smsg?`<p class="neg">${esc(smsg)}</p>`:''}
+<div class="panel"><h2>Medarbejdere</h2><table><tr><th>Navn</th><th>Rolle</th><th class="num">Timeløn</th><th class="num">Kost pr. time</th><th class="num">Denne uge</th><th class="num">Denne md</th><th class="num">I år</th><th></th></tr>${S.staff.map(row).join('')}${un.t>0?`<tr><td><i>Ikke tildelt (ældre registreringer)</i></td><td></td><td></td><td></td><td class="num">${th(un.w)}</td><td class="num">${th(un.m)}</td><td class="num">${th(un.y)}</td><td><button class="btn ghost" data-sh="none">Timer</button></td></tr>`:''}</table><p class="sub">Kost pr. time er løn, feriepenge, SH, pension og ATP delt med timer pr. måned. Den bruges i efterkalkulationen.</p></div>${det}
+${S.staffArch.length?`<div class="panel"><h2>Arkiverede</h2><table><tr><th>Navn</th><th>Arkiveret</th><th class="num">Timer i alt</th><th></th></tr>${S.staffArch.map(s=>`<tr><td>${esc(s.name)}</td><td>${fdt(s.arch)}</td><td class="num">${th(hrs(x=>x.e===s.id).t)}</td><td><button class="btn ghost" data-sh="${s.id}">Timer</button> <button class="btn ghost" data-sr="${s.id}">Gendan</button> <button class="btn ghost" data-sx="${s.id}">Slet</button></td></tr>`).join('')}</table></div>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur!=='medarbejdere')return;const D=b.dataset,T=iso(new Date());
+if(D.sn){stf='new';redraw();return}
+if(D.se){stf=+D.se;redraw();return}
+if(D.sc){stf=0;redraw();return}
+if(D.sh){semp=semp===D.sh?'':D.sh;redraw();return}
+if(D.sa){const i=S.staff.findIndex(s=>s.id==D.sa);if(i>=0){const s=S.staff.splice(i,1)[0];s.arch=T;S.staffArch.push(s);S.tasks.forEach(t=>{if(t.emp===s.id&&(!t.date||t.date>=T))t.emp=0})}}
+else if(D.sr){const i=S.staffArch.findIndex(s=>s.id==D.sr);if(i>=0){const s=S.staffArch.splice(i,1)[0];delete s.arch;S.staff.push(s)}}
+else if(D.sx){const id=+D.sx;if(hrs(x=>x.e===id).t>0){smsg='Medarbejderen har registrerede timer og kan ikke slettes. Beholdes i arkivet.';redraw();return}S.staffArch=S.staffArch.filter(s=>s.id!==id)}
+else return;smsg='';save();redraw()});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fem')return;const d=Object.fromEntries(new FormData(f)),rec={name:d.name,role:d.role,title:d.title||'',phone:d.phone||'',email:d.email||'',start:d.start||'',wage:+d.wage||0,hrs:+d.hrs||0,fer:+d.fer||0,sh:+d.sh||0,pen:+d.pen||0,atp:+d.atp||0,note:d.note||''};
+if(d.id){const s=allStaff().find(x=>x.id==d.id);if(s)Object.assign(s,rec)}else S.staff.push(Object.assign({id:S.nextId++},rec));stf=0;save();redraw()});
+document.addEventListener('change',e=>{if(cur==='medarbejdere'&&e.target.dataset&&e.target.dataset.sf)redraw()});
+const pvMode=()=>pv||(window.matchMedia&&matchMedia('(max-width:760px)').matches?'day':'week');
+function prevWd(s){let d=pd(s);do d=addD(d,-1);while([0,6].includes(d.getDay()));return iso(d)}
+function planDayView(){const day=pday||(pday=firstWd(iso(new Date()))),rows=[{id:0,name:'Ikke tildelt'},...S.staff],pool=S.tasks.filter(t=>!t.date),dn=pd(day).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+const dchip=(t,s)=>{const sp=t.date?span(t):[],n=t.n||1,i=s?sp.indexOf(s):0,last=s&&i===n-1,col=`hsl(${t.cid*67%360} 55% 50%)`;return `<div class="task${sel===t.id?' sel':''}" data-tid="${t.id}" style="border-left-color:${col}"><b>${esc(taskTitle(t.cid))}</b>${i>0?'↳ ':''}${t.time?esc(t.time)+' ':''}${esc(t.t)}${n>1?' (dag '+(i+1)+'/'+n+')':''}${i===0?`<button class="x" data-tdel="${t.id}" aria-label="Fjern opgave">×</button>`:''}${last?`<div class="ext"><button data-tg="-1" data-id="${t.id}">−</button><button data-tg="1" data-id="${t.id}">+</button></div>`:''}</div>`};
+return `<h1>Planlægning</h1><p class="sub">Tryk på en opgave og derefter på en medarbejder for at flytte den til dagen.</p>
+<div class="panel"><p><button class="btn ghost" data-pv="week">Ugevisning</button> <button class="btn ghost" data-dd="-1">←</button> <button class="btn ghost" data-dd="0">I dag</button> <button class="btn ghost" data-dd="1">→</button></p><h2 style="text-transform:capitalize">${esc(dn)}</h2>${rows.map(r=>`<div class="dblk" data-date="${day}" data-emp="${r.id}"><h3>${esc(r.name)}</h3>${S.tasks.filter(t=>t.date&&t.emp===r.id&&span(t).includes(day)).map(t=>dchip(t,day)).join('')||'<div class="empty" style="padding:2px 0">Ingen opgaver</div>'}</div>`).join('')}</div>
+<div class="panel"><h2>Opgavepulje</h2><div class="pool dblk" data-date="" data-emp="0">${pool.map(t=>dchip(t)).join('')||'<div class="empty">Ingen uplanlagte opgaver.</div>'}</div><form class="row" id="fpt" style="margin-top:10px"><select name="cid">${S.cases.filter(c=>c.stage<7).map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select><input name="t" placeholder="Ny opgave" required><label>Dage <input name="n" type="number" min="1" value="1" style="width:70px"></label><button class="btn">Tilføj til puljen</button></form></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur!=='plan')return;const D=b.dataset;
+if(D.pv){pv=D.pv;if(D.pv==='day'&&!pday)pday=firstWd(iso(new Date()));redraw();return}
+if(D.dd){const base=pday||firstWd(iso(new Date()));pday=D.dd==='0'?firstWd(iso(new Date())):(+D.dd>0?nextWd(base):prevWd(base));redraw()}});
+let bkMsg='',bkOk=false,bkPend=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.bk)return;const k=b.dataset.bk;
+if(k==='exp'){try{const bl=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='mesterlog-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);bkMsg='Filen er gemt.';bkOk=true}catch(x){bkMsg='Filen kunne ikke gemmes her.';bkOk=false}redraw()}
+else if(k==='pick')document.getElementById('bkf').click();
+else if(k==='no'){bkPend=null;redraw()}
+else if(k==='ok'&&bkPend){try{localStorage.setItem(KEY,JSON.stringify(bkPend));location.reload()}catch(x){bkMsg='Dataene kunne ikke gemmes i denne browser.';bkOk=false;redraw()}}});
+document.addEventListener('change',e=>{if(e.target.id!=='bkf')return;const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||!Array.isArray(o.cases)||!Array.isArray(o.customers))throw 0;bkPend=o;bkMsg='';redraw()}).catch(()=>{bkMsg='Filen ser ikke ud til at være en sikkerhedskopi fra MesterLog.';bkOk=false;redraw()})});
+let nr=false,aiBusy=false,aiMsg='',bmsg='',cmsg='';
+async function prep(f){try{const bm=await createImageBitmap(f),mk=(m,q,out)=>{const r=Math.min(1,m/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return out==='b'?new Promise(r=>cv.toBlob(r,'image/jpeg',q)):cv.toDataURL('image/jpeg',q)};return{blob:await mk(1280,.8,'b'),th:mk(150,.6,'d')}}catch(e){return null}}
+async function addPhotos(c,fl){bmsg='';for(const f of Array.from(fl)){if(!/^image\//.test(f.type))continue;const p=await prep(f);if(!p||!p.blob){bmsg='Billedet kunne ikke bruges.';continue}const id=S.nextId++;if(!await fput('f'+id,p.blob)){bmsg='Billeder kan ikke gemmes i denne browser.';break}(c.photos=c.photos||[]).push({id,name:f.name||'foto.jpg',th:p.th})}save();redraw()}
+function mailBody(c){const o=c.ov,cu=S.customers.find(x=>x.id===c.cid)||{},ant=((c.ai&&c.ai.antagelser)||[]).map(a=>'- '+a).join('\n');
+return 'Hej '+(cu.contact||cu.name||'')+'\n\nTak for besøget. Her er vores overslag på '+c.title+'.\n\nCirka pris: '+kr(o.lo)+' – '+kr(o.hi)+' ekskl. moms (ca. '+kr(o.mid*1.25)+' inkl. moms)\n'+(ant?'\nOverslaget bygger på:\n'+ant+'\n':'')+'\nPrisen er vejledende og afregnes efter faktisk tid og materialer.\n\nSvar gerne på denne mail med ét af følgende:\n1. JA – vi accepterer overslaget\n2. TILBUD – vi vil gerne have et fast tilbud\n3. NEJ – vi ønsker ikke at gå videre\n\nVenlig hilsen'}
+function copyText(t){const done=()=>{cmsg='Mailteksten er kopieret.';redraw()},fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){cmsg='Markér teksten og kopiér den selv.';redraw()}a.remove()};try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
+async function aiOv(c){if(!SM||aiBusy)return;aiMsg='';
+if(!(c.vnote||'').trim()&&!(c.photos||[]).length&&!(c.desc||'').trim()){aiMsg='Skriv noter eller tag billeder fra besøget først.';redraw();return}
+aiBusy=true;redraw();
+try{const L=SM.limits?await SM.limits():{};if(!L.images&&(c.photos||[]).length)throw{code:'images_unavailable'};
+const imgs=[];for(const p of (c.photos||[]).slice(0,(L.images&&L.images.maxCount)||4)){const b=await fget('f'+p.id);if(b)imgs.push(b)}
+const cat=S.materials.map(m=>({id:m.id,navn:m.desc,enhed:m.unit,salgspris:m.sale})),hist=S.cases.filter(x=>x.id!==c.id&&x.stage>=6).slice(0,6).map(x=>({titel:x.title,type:x.type,estimerede_timer:calc(x).hrs,faktiske_timer:actual(x).h,pris:x.value}));
+const prompt='Du er kalkulator for en dansk håndværksvirksomhed. Ud fra notater og billeder fra kundebesøget skal du lave et groft overslag. Svar KUN med JSON i dette format: {"timer_svend":0,"timer_laerling":0,"materialer":[{"id":0,"antal":0}],"usikkerhed_procent":20,"risici":[""],"antagelser":[""],"mangler_i_katalog":[""],"resume":""}. Timer er samlede arbejdstimer. Brug kun materialer fra kataloget med deres id. Skriv i mangler_i_katalog, hvad der skal bruges men ikke findes i kataloget. usikkerhed_procent er mellem 5 og 40 og skal være højere, jo mindre du ved. Antagelser og risici er korte danske sætninger. Opgave: '+JSON.stringify({titel:c.title,type:c.type,beskrivelse:c.desc||'',noter_fra_besoeg:c.vnote||'',adresse:c.addr||''})+'. Materialekatalog: '+JSON.stringify(cat)+'. Tidligere afsluttede sager til kalibrering: '+JSON.stringify(hist)+'. '+(imgs.length?'Billederne er fotos fra besøget.':'Der er ingen billeder.')+' Gæt ikke på ting, du ikke kan se eller læse. Skriv det som antagelse eller risiko.';
+const r=await SM.json(prompt,imgs.length?{images:imgs}:{}),ok=(x,lo,hi)=>isFinite(+x)&&+x>=lo&&+x<=hi,h2=x=>Math.round(+x*2)/2,lst=a=>(Array.isArray(a)?a:[]).map(String).slice(0,6);
+c.est.s=ok(r.timer_svend,0,3000)?h2(r.timer_svend):0;c.est.l=ok(r.timer_laerling,0,3000)?h2(r.timer_laerling):0;
+c.est.mats=(Array.isArray(r.materialer)?r.materialer:[]).filter(m=>S.materials.some(x=>x.id==m.id)&&+m.antal>0).map(m=>({m:+m.id,q:+m.antal}));
+c.ai={u:ok(r.usikkerhed_procent,5,40)?+r.usikkerhed_procent:20,risici:lst(r.risici),antagelser:lst(r.antagelser),mangler:lst(r.mangler_i_katalog),resume:String(r.resume||'').slice(0,400),date:today()};save()}
+catch(e){aiMsg=SCAN_ERR[e&&e.code]||'Overslaget kunne ikke laves automatisk. Udfyld fanen Overslag i hånden.'}
+aiBusy=false;redraw()}
+function besogTab(c){const vt=c.visit&&S.tasks.find(t=>t.id===c.visit.task),k=calc(c),u=(c.ai&&c.ai.u)||15,r5=v=>Math.round(v/500)*500,ov=c.ov,ph=c.photos||[],cu=S.customers.find(x=>x.id===c.cid)||{},fd=s=>s.split('-').reverse().join('-');
+let h=`<div class="panel"><h2>Kundebesøg</h2><p>${vt?`<b>${vt.date?fd(vt.date):'Ikke i kalenderen'}${vt.time?' kl. '+esc(vt.time):''}</b> · ${esc((S.staff.find(s=>s.id===vt.emp)||{name:'Ikke tildelt'}).name)} · ${esc([c.addr,c.zip,c.city].filter(Boolean).join(' '))}`:c.visit?'Besøget er fjernet fra kalenderen.':'Der er ikke planlagt noget besøg.'}</p>${c.desc?`<p class="sub">Kundens ønske: ${esc(c.desc)}</p>`:''}${vt&&vt.date?`<button class="btn ghost" data-vcal="${vt.date}">Se i kalenderen</button>`:''}</div>
+<div class="panel"><h2>Noter og billeder</h2><form id="fvn"><textarea name="note" rows="5" style="width:100%" placeholder="Mål, tilstand, kundens ønsker, adgangsforhold...">${esc(c.vnote||'')}</textarea><p><button class="btn">Gem noter</button></p></form>
+<p><button class="btn" id="phcb" type="button">Tag billede</button> <button class="btn ghost" id="phfb" type="button">Vælg billeder</button><input type="file" id="phc" accept="image/*" capture="environment" hidden><input type="file" id="phf" accept="image/*" multiple hidden></p>${bmsg?`<p class="neg">${esc(bmsg)}</p>`:''}
+<div style="display:flex;flex-wrap:wrap;gap:8px">${ph.map(p=>`<div><img src="${p.th}" alt="${esc(p.name)}" width="110" style="border-radius:4px;display:block"><button class="btn ghost" data-dl="${p.id}" data-fn="${esc(p.name)}">Hent</button> <button class="btn ghost" data-phd="${p.id}">Fjern</button></div>`).join('')||'<span class="sub">Ingen billeder endnu.</span>'}</div></div>
+<div class="panel"><h2>Overslag eller tilbud?</h2><p><button class="btn${c.dec==='overslag'?'':' ghost'}" data-dec="overslag">Overslag på stedet</button> <button class="btn${c.dec==='tilbud'?'':' ghost'}" data-dec="tilbud">Tilbud (regnes hjemme)</button></p>`;
+if(c.dec==='tilbud')h+=`<p class="sub">Tilbuddet regnes hjemme. Opgaven "Regn tilbud" ligger i opgavepuljen, og tilbuddet udfyldes under fanen Tilbud.</p>`;
+if(c.dec==='overslag'){h+=`<p><button class="btn" data-ai="1" ${aiBusy||!SM?'disabled':''}>${aiBusy?'Laver overslag…':c.ai?'Lav overslaget igen med AI':'Lav overslag med AI'}</button></p>${SM?'':'<p class="sub">AI er ikke tilgængelig her. Udfyld i stedet fanen Overslag i hånden.</p>'}${aiMsg?`<p class="neg">${esc(aiMsg)}</p>`:''}`;
+if(k.price)h+=`<div class="kpis">${kpi('Ca. pris ekskl. moms',kr(r5(k.price*(1-u/100)))+' – '+kr(r5(k.price*(1+u/100))))}${kpi('Timer',(c.est.s+c.est.l)+' t')}${kpi('Materialer, salgspris',kr(k.ms))}</div>`;
+if(c.ai){const li=(t,a)=>a.length?`<p><b>${t}</b></p><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';h+=`${c.ai.resume?`<p>${esc(c.ai.resume)}</p>`:''}${li('Antagelser',c.ai.antagelser)}${li('Risici',c.ai.risici)}${li('Mangler i materialekataloget',c.ai.mangler)}<p class="sub">Lavet af AI ${c.ai.date}. Tjek tallene, og ret timer og materialer under fanen Overslag, før du godkender.</p>`}
+if(k.price)h+=`<button class="btn" data-ovok="1">${ov?'Opdater overslag':'Godkend overslag'} (${kr(r5(k.price))})</button>`}
+h+='</div>';
+if(ov){h+=`<div class="panel"><h2>Overslag til kunden</h2><p>Status: <b>${esc(ov.status)}</b>${ov.sent?' ('+ov.sent+')':''}</p><pre style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:4px;font:inherit">${esc(mailBody(c))}</pre><p>${cu.email?`<a class="btn" href="mailto:${esc(cu.email)}?subject=${esc(encodeURIComponent('Overslag: '+c.title))}&amp;body=${esc(encodeURIComponent(mailBody(c)))}">Åbn i mailprogram</a>`:'<span class="sub">Kunden har ingen e-mail. Tilføj den under Kunder.</span>'} <button class="btn ghost" data-copy="1">Kopiér mailtekst</button></p>${cmsg?`<p class="pos">${esc(cmsg)}</p>`:''}<p class="sub">Registrér her, hvad der sker med mailen:</p><p><button class="btn ghost" data-ovs="sendt">Mail sendt</button> <button class="btn ghost" data-ovs="accepteret">Kunden accepterer</button> <button class="btn ghost" data-ovs="ønsker tilbud">Kunden vil have tilbud</button> <button class="btn ghost" data-ovs="afvist">Kunden afviser</button></p></div>`}
+return h}
+function reqPage(){const dt=firstWd(iso(addD(new Date(),1))),hasC=S.customers.length>0;
+return `<button class="btn ghost" data-nc="0">← Alle sager</button><h1 style="margin-top:12px">Ny forespørgsel</h1><p class="sub">Opret kunden, og læg et kundebesøg ind i kalenderen.</p><div class="panel"><form id="frq"><h3>Kunde</h3><div class="fgrid"><label class="opt"><input type="radio" name="cm" value="old" ${hasC?'checked':'disabled'}><span><b>Eksisterende kunde</b></span></label><label class="opt"><input type="radio" name="cm" value="new" ${hasC?'':'checked'}><span><b>Ny kunde</b></span></label>
+<label class="wide" id="oldbox" ${hasC?'':'hidden'}>Vælg kunde<select name="cid">${S.customers.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
+<div class="wide" id="newbox" ${hasC?'hidden':''}><div class="fgrid"><label>Navn eller firma<input name="name" ${hasC?'':'required'}></label><label>Kontaktperson<input name="contact"></label><label>Telefon<input name="phone"></label><label>E-mail<input name="email" type="email"></label><label>Adresse<input name="addr"></label><label>Postnr.<input name="zip"></label><label>By<input name="city"></label></div></div></div>
+<h3>Forespørgslen</h3><div class="fgrid"><label class="wide">Sagens titel<input name="title" required placeholder="Fx Nyt badeværelse"></label><label>Sagstype<select name="type"><option>Service</option><option>Entreprise</option><option>Forsikring</option></select></label><label class="wide">Hvad ønsker kunden?<textarea name="desc" rows="3"></textarea></label></div>
+<h3>Kundebesøg</h3><div class="fgrid"><label>Dato<input name="vdate" type="date" value="${dt}" required></label><label>Tid<input name="vtime" type="time" value="09:00"></label><label>Medarbejder<select name="vemp"><option value="0">Ikke tildelt</option>${S.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label></div>
+<p style="margin-top:16px"><button class="btn">Opret forespørgsel og læg besøg i kalenderen</button></p></form></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,c=S.cases.find(x=>x.id===oc);
+if(b.id==='phcb'){document.getElementById('phc').click();return}
+if(b.id==='phfb'){document.getElementById('phf').click();return}
+if(D.nr!=null){nr=D.nr==='1';nc=false;oc=null;draw();return}
+if(D.vcal){wk=monOf(pd(D.vcal));pday=D.vcal;cur='plan';oc=null;draw();return}
+if(!c)return;
+const tk=()=>{if(!S.tasks.some(t=>t.cid===c.id&&t.t==='Regn tilbud'))S.tasks.push({id:S.nextId++,cid:c.id,t:'Regn tilbud',n:1,date:'',emp:0})};
+if(D.dec){c.dec=D.dec;if(D.dec==='tilbud'){c.price='tilbud';tk();c.stage=Math.max(c.stage,1)}else c.price='overslag'}
+else if(D.ai){aiOv(c);return}
+else if(D.ovok){const k=calc(c),u=(c.ai&&c.ai.u)||15,r5=v=>Math.round(v/500)*500;c.ov={status:'klar',lo:r5(k.price*(1-u/100)),hi:r5(k.price*(1+u/100)),mid:r5(k.price)};c.value=c.ov.mid;c.price='overslag';c.stage=Math.max(c.stage,1);cmsg=''}
+else if(D.ovs&&c.ov){c.ov.status=D.ovs;if(D.ovs==='sendt')c.ov.sent=today();if(D.ovs==='accepteret')c.stage=Math.max(c.stage,3);if(D.ovs==='ønsker tilbud'){c.price='tilbud';c.dec='tilbud';c.stage=Math.max(c.stage,2);tk()}if(D.ovs==='afvist')c.stage=7}
+else if(D.phd){c.photos=(c.photos||[]).filter(p=>p.id!=D.phd)}
+else if(D.copy&&c.ov){copyText(mailBody(c));return}
+else return;
+save();redraw()});
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='cm'){const nw=t.value==='new';document.getElementById('oldbox').hidden=nw;document.getElementById('newbox').hidden=!nw;const n=document.querySelector('#newbox [name=name]');if(n)n.required=nw}
+if(t.id==='phc'||t.id==='phf'){const c=S.cases.find(x=>x.id===oc);if(c)addPhotos(c,t.files);t.value=''}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fvn'&&f.id!=='frq')return;const d=Object.fromEntries(new FormData(f));
+if(f.id==='fvn'){const c=S.cases.find(x=>x.id===oc);if(c)c.vnote=d.note||'';save();redraw();return}
+let cid;if(d.cm==='new'){const k={id:S.nextId++,name:d.name,contact:d.contact||'',phone:d.phone||'',email:d.email||'',addr:d.addr||'',zip:d.zip||'',city:d.city||'',cvr:'',note:''};S.customers.push(k);cid=k.id}else cid=+d.cid;
+const cu=S.customers.find(x=>x.id===cid)||{},vdate=firstWd(d.vdate),tid=S.nextId++;
+const c={id:S.nextId++,title:d.title,cid,type:d.type,price:'tilbud',stage:0,value:0,cost:0,est:{s:0,l:0,mats:[]},log:[],desc:d.desc||'',addr:cu.addr||'',zip:cu.zip||'',city:cu.city||'',contact:cu.contact||'',phone:cu.phone||'',ref:'',insurer:'',start:'',end:'',note:'',photos:[],vnote:'',visit:{task:tid}};
+S.cases.push(c);S.tasks.push({id:tid,cid:c.id,t:'Kundebesøg',n:1,date:vdate,emp:+d.vemp||0,time:d.vtime||''});
+wk=monOf(pd(vdate));nr=false;oc=c.id;tab='besog';save();redraw()});
+let nc=false,ncCid=0;
+const PL={tilbud:'Tilbud',overslag:'Overslag',intern:'Ikke fakturerbar'};
+function caseForm(c){const cu=c?c.cid:(ncCid||(S.customers[0]||{}).id),cs=S.customers.find(x=>x.id===cu)||{},src=c||{addr:cs.addr,zip:cs.zip,city:cs.city,contact:cs.contact,phone:cs.phone},g=k=>esc(String(src[k]==null?'':src[k])),pr=c?c.price:'tilbud',ty=c?c.type:'Service';
+const radio=(v,t,d)=>`<label class="opt"><input type="radio" name="price" value="${v}" ${pr===v?'checked':''}><span><b>${t}</b><br><small>${d}</small></span></label>`;
+const inp=(l,n,x='',w='')=>`<label class="${w}">${l}<input name="${n}" value="${g(n)}" ${x}></label>`;
+return `<form id="fcs">${c?`<input type="hidden" name="id" value="${c.id}">`:''}<h3>Grundoplysninger</h3><div class="fgrid">${inp('Sagens titel','title','required placeholder="Fx Nyt tag på Skovvej 12"','wide')}<label>Kunde<select name="cid" id="ccid">${S.customers.map(x=>`<option value="${x.id}" ${x.id===cu?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Sagstype<select name="type" id="ctype">${['Service','Entreprise','Forsikring'].map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select></label>${inp('Reference (ordrenr. eller skadenr.)','ref')}<label id="insbox" ${ty==='Forsikring'?'':'hidden'}>Forsikringsselskab<input name="insurer" value="${g('insurer')}"></label></div>
+<h3>Prissætning</h3><div class="fgrid">${radio('tilbud','Tilbud','Fast pris aftalt med kunden. Faktureres til tilbudsprisen.')}${radio('overslag','Overslag','Cirka pris. Faktureres efter faktisk tid og materialer.')}${radio('intern','Ikke fakturerbar','Kun registrering af materialer og timer, fx garanti eller egen opgave.')}<label class="wide" id="amtbox" ${pr==='intern'?'hidden':''}>Beløb ekskl. moms (kan også regnes ud på sagen)<input name="amt" type="number" min="0" step="1" value="${c&&c.value?c.value:''}"></label></div>
+<h3>Opgaven</h3><div class="fgrid">${inp('Adresse','addr')}${inp('Postnr.','zip')}${inp('By','city')}${inp('Kontaktperson på stedet','contact')}${inp('Telefon på stedet','phone')}<label class="wide">Beskrivelse af opgaven<textarea name="desc" rows="4">${g('desc')}</textarea></label></div>
+<h3>Planlægning</h3><div class="fgrid">${inp('Forventet opstart','start','type="date"')}${inp('Forventet færdig','end','type="date"')}<label>Estimerede svendetimer<input name="es" type="number" min="0" step="0.5" value="${c&&c.est.s?c.est.s:''}"></label><label>Estimerede lærlingetimer<input name="el" type="number" min="0" step="0.5" value="${c&&c.est.l?c.est.l:''}"></label></div>
+<h3>Intern note</h3><div class="fgrid"><label class="wide"><textarea name="note" rows="2">${g('note')}</textarea></label></div>
+<p style="margin-top:16px"><button class="btn">${c?'Gem ændringer':'Opret sag'}</button>${c?'':' <button type="button" class="btn ghost" data-nc="0">Annullér</button>'}</p></form>`}
+function newCasePage(){return `<button class="btn ghost" data-nc="0">← Alle sager</button><h1 style="margin-top:12px">Opret sag</h1><p class="sub">Udfyld det, du ved nu. Resten kan du rette og supplere på sagen bagefter.</p><div class="panel">${caseForm(null)}</div>`}
+function infoTab(c){return `<div class="panel"><h2>Oplysninger</h2>${caseForm(c)}</div>`}
+function internAfs(c,a){const bl=S.bilag.filter(x=>x.cid===c.id);return `<div class="panel"><h2>Ikke fakturerbar sag</h2><p class="sub">Her registreres kun timer og materialer. Der laves ingen faktura.</p><table><tr><td>Timer registreret</td><td class="num">${a.h}</td></tr><tr><td>Lønomkostning</td><td class="num">${kr(a.hc)}</td></tr><tr><td>Materialer (indkøb)</td><td class="num">${kr(a.mc)}</td></tr><tr><td><b>Samlet omkostning</b></td><td class="num"><b>${kr(a.hc+a.mc)}</b></td></tr><tr><td>Bilag på sagen (ekskl. moms, ikke talt med ovenfor)</td><td class="num">${kr(bl.reduce((t,x)=>t+x.amt,0))}</td></tr></table><br>${c.stage<7?'<button class="btn" data-arch="1">Afslut og flyt til arkiv</button>':'<p class="pos">Sagen er afsluttet.</p>'}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.nc==null)return;nc=b.dataset.nc==='1';nr=false;ncCid=0;oc=null;draw()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='ccid'){const f=t.form,c=S.customers.find(x=>x.id==t.value);if(c&&f&&!f.elements.id)['addr','zip','city','contact','phone'].forEach(k=>{if(f.elements[k]&&!f.elements[k].value)f.elements[k].value=c[k]||''})}
+if(t.name==='price'){const x=document.getElementById('amtbox');if(x)x.hidden=t.value==='intern'}
+if(t.id==='ctype'){const x=document.getElementById('insbox');if(x)x.hidden=t.value!=='Forsikring'}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fcs')return;const d=Object.fromEntries(new FormData(f));let c=d.id?S.cases.find(x=>x.id==d.id):null;const isNew=!c;
+if(isNew){c={id:S.nextId++,stage:d.price==='intern'?4:0,cost:0,est:{s:0,l:0,mats:[]},log:[]};S.cases.push(c)}
+Object.assign(c,{title:d.title,cid:+d.cid,type:d.type,ref:d.ref||'',insurer:d.type==='Forsikring'?(d.insurer||''):'',price:d.price,value:d.price==='intern'?0:(+d.amt||0),addr:d.addr||'',zip:d.zip||'',city:d.city||'',contact:d.contact||'',phone:d.phone||'',desc:d.desc||'',start:d.start||'',end:d.end||'',note:d.note||''});
+if(d.es!=='')c.est.s=+d.es||0;if(d.el!=='')c.est.l=+d.el||0;
+if(c.start)autoPlan(c);
+nc=false;ncCid=0;if(isNew){oc=c.id;tab=c.price==='intern'?'log':'kalk'}
+save();redraw()});
+let edC=0;
+function custForm(){const c=S.customers.find(x=>x.id===edC);if(edC&&!c)edC=0;const v=k=>esc((c&&c[k])||''),f=(n,p,x='')=>`<input name="${n}" placeholder="${p}" value="${v(n)}" ${x}>`;
+return `<form class="row" id="fc">${c?`<input type="hidden" name="id" value="${c.id}"><div style="width:100%"><b>Redigerer:</b> ${esc(c.name)} (#${1000+c.id})</div>`:''}${f('name','Firma eller navn','required')}${f('contact','Kontaktperson')}${f('addr','Adresse')}${f('zip','Postnr.','size="6"')}${f('city','By')}${f('phone','Telefon')}${f('email','E-mail','type="email"')}${f('cvr','CVR')}${f('note','Note')}<button class="btn">${c?'Gem ændringer':'Opret kunde'}</button>${c?' <button type="button" class="btn ghost" data-ce="0">Annullér</button>':''}</form>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.ce!=null){edC=+D.ce;draw()}else if(D.cd){S.customers=S.customers.filter(c=>c.id!=D.cd);save();draw()}});
+function wcost(s){const b=s.wage*s.hrs;return{b,f:b*s.fer/100,h:b*s.sh/100,p:b*s.pen/100,a:s.atp,t:b*(1+(s.fer+s.sh+s.pen)/100)+s.atp}}
+function ecView(){const tabs=[['over','Overblik'],['fast','Faste udgifter'],['loen','Løn'],['bil','Biler']].map(([t,l])=>`<button class="btn${et===t?'':' ghost'}" data-et="${t}">${l}</button>`).join(' ');
+const b=et==='fast'?fixedView():et==='loen'?wageView():et==='bil'?carView():overEco();return `<h1>Økonomi</h1><p>${tabs}</p>${b}`}
+function overEco(){const fx=S.fixed.reduce((t,x)=>t+mo(x),0),wg=S.staff.reduce((t,s)=>t+wcost(s).t,0),tot=fx+wg,s=stats(),be=s.margin>0?tot/(s.margin/100):0;
+return `<div class="kpis">${kpi('Faste udgifter pr. måned',kr(fx))}${kpi('Løn og lønomkostninger pr. måned',kr(wg))}${kpi('Faste omkostninger i alt pr. måned',kr(tot))}${kpi('Break-even omsætning pr. måned',be?kr(be):'–')}</div>`+R.oekOversigt().replace(/^<h1>.*?<\/p>/s,'')}
+function fixedView(){const cats=['Husleje','Forsikring','Programmer og abonnementer','Leasing','Øvrigt'],tot=S.fixed.reduce((t,x)=>t+mo(x),0);
+return `<div class="panel"><h2>Faste udgifter</h2><form class="row" id="ffx"><input name="name" placeholder="Udgift, fx Erhvervsforsikring" required><select name="cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select><input name="amt" type="number" step="0.01" min="0" placeholder="Beløb ekskl. moms" required><select name="per"><option value="md">pr. måned</option><option value="kv">pr. kvartal</option><option value="år">pr. år</option></select><select name="vat"><option value="25">Moms 25 %</option><option value="0">Ingen moms</option></select><select name="car"><option value="0">Intet køretøj</option>${carOpts()}</select><button class="btn">Tilføj udgift</button></form>
+<table><tr><th>Udgift</th><th>Kategori</th><th>Køretøj</th><th class="num">Beløb</th><th>Interval</th><th>Moms</th><th class="num">Pr. måned</th><th class="num">Pr. år</th><th></th></tr>${S.fixed.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.cat)}</td><td>${x.car?esc(carName(x.car)):'–'}</td><td class="num">${kr(x.amt)}</td><td>${x.per==='md'?'måned':x.per==='kv'?'kvartal':'år'}</td><td>${x.vat} %</td><td class="num">${kr(mo(x))}</td><td class="num">${kr(mo(x)*12)}</td><td><button class="btn ghost" data-fxd="${x.id}">Slet</button></td></tr>`).join('')}<tr><td colspan="6"><b>I alt</b></td><td class="num"><b>${kr(tot)}</b></td><td class="num"><b>${kr(tot*12)}</b></td><td></td></tr></table><p class="sub">Beløb er ekskl. moms. Momsafregningen bygger kun på bilag, så læg fakturaer fra faste udgifter ind under Bilag.</p></div>`}
+function wageResult(){const r=S.staff.map(s=>({s,c:wcost(s)})),T=k=>r.reduce((t,x)=>t+x.c[k],0),row=(n,c,b)=>`<tr><td>${b?'<b>'+n+'</b>':esc(n)}</td><td class="num">${kr(c.b)}</td><td class="num">${kr(c.f)}</td><td class="num">${kr(c.h)}</td><td class="num">${kr(c.p)}</td><td class="num">${kr(c.a)}</td><td class="num"><b>${kr(c.t)}</b></td><td class="num">${kr(c.t*12)}</td></tr>`;
+return `<table><tr><th>Medarbejder</th><th class="num">Løn</th><th class="num">Feriepenge</th><th class="num">SH-betaling</th><th class="num">Pension</th><th class="num">ATP m.m.</th><th class="num">Samlet pr. md</th><th class="num">Pr. år</th></tr>${r.map(x=>row(x.s.name,x.c)).join('')}${row('I alt',{b:T('b'),f:T('f'),h:T('h'),p:T('p'),a:T('a'),t:T('t')},1)}</table>`}
+function wageView(){return `<div class="panel"><h2>Løn og lønomkostninger</h2><p class="sub">Ret tallene, så regnes omkostningerne ud. Procenterne beregnes af lønnen. Tallene er eksempler: ret dem til dine egne satser.</p><table><tr><th>Medarbejder</th><th>Timeløn</th><th>Timer pr. md</th><th>Feriepenge %</th><th>SH-betaling %</th><th>Pension %</th><th>ATP m.m. pr. md</th></tr>${S.staff.map(s=>`<tr><td>${esc(s.name)}</td>${[['wage',1],['hrs',1],['fer',.5],['sh',.5],['pen',.5],['atp',1]].map(([f,st])=>`<td><input type="number" min="0" step="${st}" value="${s[f]}" data-sf="${s.id}:${f}" style="width:80px"></td>`).join('')}</tr>`).join('')}</table></div><div class="panel"><h2>Omkostning pr. måned</h2><div id="wres">${wageResult()}</div></div>`}
+function carView(){const mon=NOW.getMonth(),fuel=S.bilag.filter(b=>b.cat==='Brændstof'&&b.car&&+b.d.slice(0,4)===YR).sort((a,b)=>b.d.localeCompare(a.d));
+const rows=S.cars.map(c=>{const f=fuel.filter(b=>b.car==c.id);return{c,n:f.length,y:f.reduce((t,b)=>t+b.amt,0),m:f.filter(b=>bm(b)===mon).reduce((t,b)=>t+b.amt,0),fx:S.fixed.filter(x=>x.car==c.id).reduce((t,x)=>t+mo(x),0)}});
+return `<div class="panel"><h2>Køretøjer</h2><form class="row" id="fcar"><input name="name" placeholder="Køretøj, fx Varevogn 3" required><input name="plate" placeholder="Nummerplade"><select name="emp"><option value="0">Ingen fast chauffør</option>${S.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn">Tilføj køretøj</button></form>
+<table><tr><th>Køretøj</th><th>Nummerplade</th><th>Chauffør</th><th class="num">Tankninger</th><th class="num">Brændstof denne md</th><th class="num">Brændstof i år</th><th class="num">Faste udgifter pr. md</th><th></th></tr>${rows.map(r=>`<tr><td>${esc(r.c.name)}</td><td>${esc(r.c.plate||'')}</td><td>${esc((S.staff.find(s=>s.id==r.c.emp)||{name:'–'}).name)}</td><td class="num">${r.n}</td><td class="num">${kr(r.m)}</td><td class="num">${kr(r.y)}</td><td class="num">${kr(r.fx)}</td><td><button class="btn ghost" data-cdel="${r.c.id}">Slet</button></td></tr>`).join('')}</table>
+<p class="sub">Tankninger kommer fra bilag med kategorien Brændstof og et valgt køretøj. Beløb er ekskl. moms. <button class="btn ghost" data-v="bilag">Læg bilag ind</button></p></div>
+<div class="panel"><h2>Tankninger i år</h2>${fuel.length?`<table><tr><th>Dato</th><th>Køretøj</th><th>Leverandør</th><th class="num">Ekskl. moms</th></tr>${fuel.map(b=>`<tr><td>${b.d.split('-').reverse().join('-')}</td><td>${esc(carName(b.car))}</td><td>${esc(b.v)}</td><td class="num">${kr(b.amt)}</td></tr>`).join('')}</table>`:'<div class="empty">Ingen tankninger endnu.</div>'}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.et){et=D.et;redraw()}else if(D.fxd){S.fixed=S.fixed.filter(x=>x.id!=D.fxd);save();redraw()}else if(D.cdel){S.cars=S.cars.filter(x=>x.id!=D.cdel);save();redraw()}});
+document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.sf;if(!i)return;const[id,f]=i.split(':'),s=S.staff.find(x=>x.id==id);if(!s)return;s[f]=+e.target.value||0;save();const w=document.getElementById('wres');if(w)w.innerHTML=wageResult()});
+document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id==='ffx')S.fixed.push({id:S.nextId++,name:d.name,cat:d.cat,amt:+d.amt||0,per:d.per,vat:+d.vat,car:+d.car||0});
+else if(f.id==='fcar')S.cars.push({id:S.nextId++,name:d.name,plate:d.plate,emp:+d.emp||0});
+else return;save();redraw()});
+function taskTitle(id){return (S.cases.find(c=>c.id===id)||{title:'?'}).title}
+function planView(){if(pvMode()==='day')return planDayView();const days=[0,1,2,3,4].map(i=>addD(wk,i)),dn=['Man','Tir','Ons','Tor','Fre'],ds=days.map(iso),rows=[{id:0,name:'Ikke tildelt'},...S.staff];
+const chip0=t=>`<div class="task${sel===t.id?' sel':''}" draggable="true" data-tid="${t.id}" style="border-left-color:hsl(${t.cid*67%360} 55% 50%)"><b>${esc(taskTitle(t.cid))}</b>${esc(t.t)}<button class="x" data-tdel="${t.id}" aria-label="Fjern opgave">×</button></div>`;
+const ext=t=>`<div class="ext"><button data-tg="-1" data-id="${t.id}" aria-label="En dag mindre">−</button><button data-tg="1" data-id="${t.id}" aria-label="En dag mere">+</button><span draggable="true" data-ext="${t.id}" title="Træk hen over de dage, opgaven skal vare">⇥</span></div>`;
+const chip=(t,s)=>{const sp=t.date?span(t):[],n=t.n||1,i=s?sp.indexOf(s):0,last=s&&i===n-1,col=`hsl(${t.cid*67%360} 55% 50%)`;
+if(s&&i>0)return `<div class="task cont${sel===t.id?' sel':''}" data-tid="${t.id}" style="border-left-color:${col}"><b>${esc(taskTitle(t.cid))}</b>↳ ${esc(t.t)} (dag ${i+1}/${n})${last?ext(t):''}</div>`;
+return `<div class="task${sel===t.id?' sel':''}" draggable="true" data-tid="${t.id}" style="border-left-color:${col}"><b>${esc(taskTitle(t.cid))}</b>${t.time?esc(t.time)+' ':''}${esc(t.t)}${n>1?' ('+n+' dage)':''}<button class="x" data-tdel="${t.id}" aria-label="Fjern opgave">×</button>${last?ext(t):''}</div>`};
+const pool=S.tasks.filter(t=>!t.date),out=S.tasks.filter(t=>t.date&&!span(t).some(x=>ds.includes(x))).length;
+return `<h1>Planlægning</h1><p class="sub">Træk opgaver fra puljen ind i kalenderen. På en touchskærm trykker du på opgaven og derefter på en dag.</p>
+<div class="panel"><form class="row" id="fpt"><select name="cid">${S.cases.filter(c=>c.stage<7).map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select><input name="t" placeholder="Ny opgave" required><label>Dage <input name="n" type="number" min="1" value="1" style="width:70px"></label><button class="btn">Tilføj til puljen</button></form><h2>Opgavepulje</h2><div class="pool" data-date="" data-emp="0">${pool.map(t=>chip(t)).join('')||'<div class="empty">Ingen uplanlagte opgaver.</div>'}</div></div>
+<div class="panel"><p><button class="btn ghost" data-pv="day">Dagsvisning</button> <button class="btn ghost" data-wk="-1">← Forrige uge</button> <button class="btn ghost" data-wk="0">I dag</button> <button class="btn ghost" data-wk="1">Næste uge →</button> <b>${dd(days[0])} – ${dd(days[4])}</b></p>
+<table class="cal"><tr><th style="width:120px"></th>${days.map((d,i)=>`<th>${dn[i]} ${dd(d)}</th>`).join('')}</tr>${rows.map(r=>`<tr><th>${esc(r.name)}</th>${ds.map(s=>`<td class="cell" data-date="${s}" data-emp="${r.id}">${S.tasks.filter(t=>t.date&&t.emp===r.id&&span(t).includes(s)).map(t=>chip(t,s)).join('')}</td>`).join('')}</tr>`).join('')}</table>${out?`<p class="sub">${out} opgaver ligger i andre uger.</p>`:''}
+<form class="row" id="fe" style="margin-top:12px"><input name="name" placeholder="Ny medarbejder" required><button class="btn ghost">Tilføj medarbejder</button></form></div>`}
+function planTab(c){const ts=S.tasks.filter(t=>t.cid===c.id).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+return `<div class="panel"><h2>Opstart</h2><form class="row" id="fst"><label>Opstartsdato <input name="start" type="date" value="${c.start||''}"></label><button class="btn">Gem og planlæg</button></form><p class="sub">Med en opstartsdato lægges sagens opgaver ind i kalenderen på hverdage efter hinanden. Du kan flytte dem bagefter under Planlægning.</p></div>
+<div class="panel"><h2>Opgaver</h2><form class="row" id="ftk"><input name="t" placeholder="Opgave, fx Nedrivning" required><label>Dage <input name="n" type="number" min="1" value="1" style="width:70px"></label><select name="emp"><option value="0">Ikke tildelt</option>${S.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn">Tilføj opgave</button></form>${ts.length?`<table><tr><th>Opgave</th><th>Dato</th><th>Dage</th><th>Medarbejder</th><th></th></tr>${ts.map(t=>`<tr><td>${esc(t.t)}</td><td>${t.date?t.date.split('-').reverse().join('-'):'Ikke planlagt'}</td><td>${t.n||1}</td><td>${esc((S.staff.find(s=>s.id===t.emp)||{name:'Ikke tildelt'}).name)}</td><td><button class="btn ghost" data-tdel="${t.id}">Fjern</button></td></tr>`).join('')}</table>`:'<div class="empty">Ingen opgaver endnu.</div>'}</div>`}
+function span(t){const r=[];let d=pd(t.date);while(r.length<(t.n||1)){if(![0,6].includes(d.getDay()))r.push(iso(d));d=addD(d,1)}return r}
+function wdCount(a,b){let n=0,d=pd(a);while(iso(d)<=b){if(![0,6].includes(d.getDay()))n++;d=addD(d,1)}return Math.max(1,n)}
+function moveTask(id,z){const t=S.tasks.find(x=>x.id==id);if(!t||!z)return;t.date=z.dataset.date;t.emp=+z.dataset.emp;sel=0;save();redraw()}
+document.addEventListener('dragstart',e=>{const x=e.target.closest&&e.target.closest('[data-ext]');if(x){e.dataTransfer.setData('text/plain','ext:'+x.dataset.ext);e.dataTransfer.effectAllowed='move';return}const t=e.target.closest&&e.target.closest('.task');if(t){e.dataTransfer.setData('text/plain',t.dataset.tid);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{if(cur!=='plan')return;document.querySelectorAll('.cell.on,.pool.on').forEach(x=>x.classList.remove('on'));const z=e.target.closest&&e.target.closest('[data-date]');if(z)z.classList.add('on')});
+document.addEventListener('drop',e=>{if(cur!=='plan'||!e.dataTransfer)return;const v=e.dataTransfer.getData('text/plain'),z=e.target.closest('[data-date]');if(v.startsWith('ext:')){const t=S.tasks.find(x=>x.id==v.slice(4));if(t&&t.date&&z&&z.dataset.date&&z.dataset.date>=t.date){t.n=wdCount(t.date,z.dataset.date);save();redraw()}}else moveTask(v,z)});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-tg]');if(!b)return;const t=S.tasks.find(x=>x.id==b.dataset.id);if(!t)return;t.n=Math.max(1,(t.n||1)+ +b.dataset.tg);save();redraw()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+if(b&&b.dataset.tdel){S.tasks=S.tasks.filter(t=>t.id!=b.dataset.tdel);save();redraw();return}
+if(cur!=='plan')return;
+if(b&&b.dataset.wk!=null){wk=b.dataset.wk==='0'?startWk():addD(wk,7*+b.dataset.wk);redraw();return}
+if(b)return;
+if(e.target.closest('[data-ext]'))return;const t=e.target.closest('.task');if(t){sel=sel==t.dataset.tid?0:+t.dataset.tid;redraw();return}
+const z=e.target.closest('[data-date]');if(z&&sel)moveTask(sel,z)});
+document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new FormData(f)),c=S.cases.find(x=>x.id===oc);
+if(f.id==='fpt'){S.tasks.push({id:S.nextId++,cid:+d.cid,t:d.t,n:Math.max(1,+d.n||1),date:'',emp:0});autoPlan(S.cases.find(x=>x.id==d.cid))}
+else if(f.id==='fe')S.staff.push({id:S.nextId++,name:d.name,wage:250,hrs:160,pen:8,fer:12.5,sh:4,atp:100});
+else if(f.id==='fst'&&c){c.start=d.start;if(d.start)wk=monOf(pd(d.start));autoPlan(c)}
+else if(f.id==='ftk'&&c){S.tasks.push({id:S.nextId++,cid:c.id,t:d.t,n:Math.max(1,+d.n||1),date:'',emp:+d.emp||0});autoPlan(c)}
+else return;save();redraw()});
+function range(){const m=NOW.getMonth(),p=S.period,mn=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+if(p==='måned')return[m,m,mn[m]+' '+YR];
+if(p==='halvår'){const h=m<6?0:1;return[h*6,h*6+5,(h+1)+'. halvår '+YR]}
+if(p==='år')return[0,11,'hele '+YR];
+const q=Math.floor(m/3);return[q*3,q*3+2,(q+1)+'. kvartal '+YR]}
+const bm=b=>+b.d.slice(5,7)-1;
+function bilagIn(r){return S.bilag.filter(b=>+b.d.slice(0,4)===YR&&bm(b)>=r[0]&&bm(b)<=r[1])}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-bd]');if(b){S.bilag=S.bilag.filter(x=>x.id!=b.dataset.bd);save();redraw()}});
+document.addEventListener('change',e=>{if(e.target.id==='per'){S.period=e.target.value;save();redraw()}if(e.target.id==='bfl'){bf=e.target.value;redraw()}});
+function chart(){const W=640,H=250,L=58,B=26,T=12,P=10,pw=W-L-P,ph=H-B-T,goal=S.goal||0,now=new Date().getMonth(),mon=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const cum=[];let t=0;for(let m=0;m<12;m++){t+=S.cases.filter(c=>c.stage>=6&&im(c)===m).reduce((s,c)=>s+c.value,0);cum.push(t)}
+const max=Math.max(goal,cum[now],1),x=m=>L+pw*(m+.5)/12,y=v=>T+ph*(1-v/max),sh=v=>v>=1e6?(v/1e6).toFixed(1)+' mio.':Math.round(v/1000)+' t.kr';
+const grid=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${W-P}" y1="${y(max*f)}" y2="${y(max*f)}" style="stroke:var(--line)"/><text x="${L-6}" y="${y(max*f)+4}" text-anchor="end" font-size="11" style="fill:var(--muted)">${sh(max*f)}</text>`).join('');
+const lab=mon.map((m,i)=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" style="fill:var(--muted)">${m}</text>`).join('');
+const tp=cum.map((_,m)=>x(m)+','+y(goal*(m+1)/12)).join(' '),ap=cum.slice(0,now+1).map((v,m)=>x(m)+','+y(v)).join(' ');
+return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Omsætning i år mod årsmål" style="max-width:720px;min-width:380px">${grid}${lab}<polyline points="${tp}" fill="none" stroke-width="2" stroke-dasharray="6 4" style="stroke:var(--muted)"/><polyline points="${ap}" fill="none" stroke-width="3.5" style="stroke:var(--accent)"/><circle cx="${x(now)}" cy="${y(cum[now])}" r="5" style="fill:var(--accent)"/></svg><p class="sub" style="margin:6px 0 0">Gul linje: faktureret omsætning hittil. Stiplet linje: den vej, du skal følge for at nå årsmålet.</p>`}
+document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new FormData(f));if(f.id==='fg')S.goal=+d.goal||0;else if(f.id==='fb'){const it=S.inbox.find(x=>x.id===pend);S.bilag.push({id:S.nextId++,d:d.d,v:d.v,t:d.t,amt:+d.amt||0,vat:+d.vat,cid:+d.cid,file:it?it.id:0,fn:it?it.name:'',cat:d.cat,car:+d.car||0});if(it){S.inbox=S.inbox.filter(x=>x!==it);pend=0;pre=null}}else return;save();redraw()});
+S.cases.forEach(ensure);
+let oc=null,tab='kalk';
+const today=()=>new Date().toLocaleDateString('da-DK');
+const mat=id=>S.materials.find(m=>m.id==id)||{desc:'?',cost:0,sale:0,unit:''};
+function calc(c){const e=c.est,mc=e.mats.reduce((t,x)=>t+x.q*mat(x.m).cost,0),ms=e.mats.reduce((t,x)=>t+x.q*mat(x.m).sale,0),labor=e.s*S.rates.s+e.l*S.rates.l;return{mc,ms,labor,hrs:e.s+e.l,price:Math.round(labor+ms),cost:mc+e.s*S.rates.sc+e.l*S.rates.lc}}
+function actual(c){let h=0,hc=0,hs=0,mc=0,ms=0,km=0;c.log.forEach(x=>{if(x.k==='t'){h+=x.h;hs+=x.h*S.rates[x.r];hc+=x.h*ecost(x);km+=x.km||0}else{mc+=x.q*mat(x.m).cost;ms+=x.q*mat(x.m).sale}});const kq=kmRate();return{h,hc,hs,mc,ms,km,kc:km*kq.cost,ks:km*kq.sale}}
+function detail(){const c=S.cases.find(x=>x.id===oc);if(!c){oc=null;return R.sager()}
+if(c.price==='intern'&&(tab==='kalk'||tab==='besog'))tab='log';
+const k=calc(c),a=actual(c),e=c.est;
+const opts=S.materials.map(m=>`<option value="${m.id}">${esc(m.desc)} (${esc(m.unit)})</option>`).join('');
+const tabs=[['info','Oplysninger'],...(c.price==='intern'?[]:[['besog','Besøg'],['kalk',c.price==='overslag'?'Overslag':'Tilbud']]),['plan','Opgaver'],['log','Driftslog'],['afs','Afslutning']].map(([t,l])=>`<button class="btn${tab===t?'':' ghost'}" data-tab="${t}">${l}</button>`).join(' ');
+let b='';
+if(tab==='kalk'){b=`<div class="panel"><h2>Estimering af timer</h2><form class="row" id="fh"><label>Svendetimer <input name="s" type="number" min="0" step="0.5" value="${e.s}"></label><label>Lærlingetimer <input name="l" type="number" min="0" step="0.5" value="${e.l}"></label><button class="btn">Gem timer</button></form><p class="sub">Timepris: svend ${kr(S.rates.s)}, lærling ${kr(S.rates.l)}</p></div>
+<div class="panel"><h2>Materialevalg</h2><form class="row" id="fa"><select name="m">${opts}</select><input name="q" type="number" min="0" step="any" placeholder="Antal" required><button class="btn">Tilføj til listen</button></form>${e.mats.length?`<table><tr><th>Materiale</th><th class="num">Antal</th><th class="num">Indkøb</th><th class="num">Salg</th><th></th></tr>${e.mats.map((x,i)=>{const m=mat(x.m);return `<tr><td>${esc(m.desc)}</td><td class="num">${x.q} ${esc(m.unit)}</td><td class="num">${kr(x.q*m.cost)}</td><td class="num">${kr(x.q*m.sale)}</td><td><button class="btn ghost" data-rm="${i}">Fjern</button></td></tr>`}).join('')}</table>`:'<div class="empty">Ingen materialer endnu. Vælg fra kataloget ovenfor.</div>'}</div>
+<div class="kpis">${kpi('Arbejdsløn',kr(k.labor))}${kpi('Materialer, salgspris',kr(k.ms))}${kpi('Beregnet tilbudspris',kr(k.price))}${kpi('Avance',k.price?Math.round((k.price-k.cost)/k.price*100)+' %':'–')}</div><button class="btn" data-price="1">${c.price==='overslag'?'Brug som overslag':'Brug som tilbudspris'}</button>`}
+else if(tab==='log'){b=`<div class="panel"><h2>Tidsregistrering</h2><form class="row" id="ft"><select name="e">${S.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="0">Ikke tildelt (svend)</option></select><input name="dt" type="date" value="${iso(new Date())}" required><input name="h" type="number" min="0" step="0.5" placeholder="Timer" required><input name="km" type="number" min="0" placeholder="Km kørsel"><input name="note" placeholder="Dagens udførte arbejde"><button class="btn">Registrér tid</button></form>
+<h2>Materialelog</h2><form class="row" id="fl"><select name="m">${opts}</select><input name="q" type="number" min="0" step="any" placeholder="Antal" required><button class="btn">Registrér materiale</button></form></div>
+<div class="panel"><h2>Driftslog</h2>${c.log.length?`<table><tr><th>Dato</th><th>Registrering</th><th>Note</th></tr>${[...c.log].reverse().map(x=>x.k==='t'?`<tr><td>${x.d}</td><td>${x.h} t, ${x.e?esc(empName(x.e)):(x.r==='s'?'svend':'lærling')}${x.km?', '+x.km+' km':''}</td><td>${esc(x.note||'')}</td></tr>`:`<tr><td>${x.d}</td><td>${x.q} ${esc(mat(x.m).unit)} ${esc(mat(x.m).desc)}</td><td></td></tr>`).join('')}</table>`:'<div class="empty">Ingen registreringer endnu.</div>'}</div>`}
+else if(tab==='plan'){b=planTab(c)}
+else if(tab==='besog'){b=besogTab(c)}
+else if(tab==='info'){b=infoTab(c)}
+else if(c.price==='intern'){b=internAfs(c,a)}
+else{const db=c.value-a.hc-a.mc-a.kc,ex=c.price!=='overslag'&&c.value?c.value:a.hs+a.ms+a.ks,vat=ex*.25;
+b=`<div class="panel"><h2>Efterkalkulation</h2><table><tr><th></th><th class="num">Estimeret</th><th class="num">Faktisk</th><th class="num">Afvigelse</th></tr><tr><td>Timer</td><td class="num">${k.hrs}</td><td class="num">${a.h}</td><td class="num ${a.h>k.hrs?'neg':'pos'}">${a.h-k.hrs}</td></tr><tr><td>Materialer (indkøb)</td><td class="num">${kr(k.mc)}</td><td class="num">${kr(a.mc)}</td><td class="num ${a.mc>k.mc?'neg':'pos'}">${kr(a.mc-k.mc)}</td></tr></table><p class="sub">Bilag på sagen: ${(()=>{const l=S.bilag.filter(x=>x.cid===c.id);return kr(l.reduce((t,x)=>t+x.amt,0))+' ekskl. moms ('+l.length+' bilag)'})()}</p><p>Dækningsbidrag: <b class="${db<0?'neg':'pos'}">${kr(db)}</b>${c.value?' ('+Math.round(db/c.value*100)+' % af tilbudsprisen)':''}</p></div>
+<div class="panel"><h2>Faktura</h2><p><label><input type="checkbox" id="sm" ${c.small?'checked':''}> Smådele og småindkøb er registreret på sagen</label></p><table>${c.price!=='overslag'&&c.value?`<tr><td>Aftalt pris iht. tilbud</td><td class="num">${kr(c.value)}</td></tr>`:`<tr><td>Arbejde, ${a.h} timer</td><td class="num">${kr(a.hs)}</td></tr><tr><td>Materialer</td><td class="num">${kr(a.ms)}</td></tr>${a.km?`<tr><td>KM kørsel, ${a.km} km</td><td class="num">${kr(a.ks)}</td></tr>`:''}`}<tr><td>Moms 25 %</td><td class="num">${kr(vat)}</td></tr><tr><td><b>I alt</b></td><td class="num"><b>${kr(ex+vat)}</b></td></tr></table><br>${!c.invId?(c.invoice?`<p class="sub">Faktureret ${c.invoice}.</p>`:`<button class="btn" data-inv="1" ${c.small?'':'disabled'}>Opret faktura</button>${c.small?'':' <small>Bekræft smådele først.</small>'}`):`<p>Faktura ${esc(invNo(c.invId))}: <b>${invLabel(c.invId)}</b> <button class="btn ghost" data-vi="${c.invId}">Åbn faktura</button></p>`}${c.invId&&c.stage<7?' <button class="btn ghost" data-arch="1">Flyt til arkiv</button>':''}</div>`}
+return `<button class="btn ghost" data-back="1">← Alle sager</button><h1 style="margin-top:12px">${esc(c.title)}</h1><p class="sub">${esc(cust(c.cid))} · ${c.type} · ${PL[c.price]} · ${STAGES[c.stage]}</p><p>${tabs}</p>${b}`}
+function redraw(){const y=scrollY;draw();scrollTo(0,y)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,c=S.cases.find(x=>x.id===oc);
+if(D.open){oc=+D.open;const oc0=S.cases.find(x=>x.id===oc);tab=oc0&&oc0.price==='intern'?'log':oc0&&oc0.stage===0&&oc0.visit?'besog':'kalk';draw();return}
+if(D.back){oc=null;draw();return}
+if(D.tab){tab=D.tab;redraw();return}
+if(!c)return;
+if(D.rm)c.est.mats.splice(+D.rm,1);
+else if(D.price){const k=calc(c);c.value=k.price;c.cost=Math.round(k.cost)}
+else if(D.inv){const i=createInvoice(c);vi=i.id;cur='faktura';oc=null}
+else if(D.send)c.sent=document.getElementById('ch').value;
+else if(D.arch)c.stage=7;
+else return;
+save();redraw()});
+document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new FormData(f)),c=S.cases.find(x=>x.id===oc);if(!c||!['fh','fa','ft','fl'].includes(f.id))return;
+if(f.id==='fh'){c.est.s=+d.s||0;c.est.l=+d.l||0}
+if(f.id==='fa')c.est.mats.push({m:+d.m,q:+d.q});
+if(f.id==='ft'){const em=allStaff().find(x=>x.id==d.e),dt=d.dt||iso(new Date());c.log.push({k:'t',d:pd(dt).toLocaleDateString('da-DK'),iso:dt,e:em?em.id:0,r:em?roleOf(em):'s',h:+d.h,km:+d.km||0,note:d.note})}
+if(f.id==='fl')c.log.push({k:'m',d:today(),m:+d.m,q:+d.q});
+save();redraw()});
+document.addEventListener('change',e=>{if(e.target.id==='sm'){const c=S.cases.find(x=>x.id===oc);c.small=e.target.checked;save();redraw()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){const v=e.target.value.toLowerCase();document.querySelectorAll('tr[data-s]').forEach(r=>r.hidden=!r.dataset.s.includes(v))}});
+const kr=n=>new Intl.NumberFormat('da-DK',{maximumFractionDigits:2}).format(n)+' kr.';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cust=id=>(S.customers.find(c=>c.id===id)||{name:'–'}).name;
+const VIEWS={overblik:'Overblik',kunder:'Kunder',sager:'Sager',plan:'Planlægning',medarbejdere:'Medarbejdere',bilag:'Bilag',faktura:'Fakturaer',materialer:'Materialer og satser',oekonomi:'Økonomi',udseende:'Udseende'};
+let cur='overblik';
+function menu(){const G=[['Overblik',['overblik','kunder','sager','plan','medarbejdere']],['Økonomi',['bilag','faktura','oekonomi']],['System',['materialer','udseende']]],co=S.co||{},nm=co.name||'Dit firma',ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'ML';
+document.getElementById('co').innerHTML=`<span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${co.cvr?'CVR: '+esc(co.cvr):'MesterLog'}</small></div>`;
+document.getElementById('menu').innerHTML=G.map(([t,ks])=>`<div class="sec">${t}</div>`+ks.map(k=>`<button data-v="${k}" title="${VIEWS[k]}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${VIEWS[k]}</span></button>`).join('')).join('')}
+function stats(){
+ const c=S.cases,sum=a=>a.reduce((t,x)=>t+x.value,0);
+ const done=c.filter(x=>x.stage>=6),run=c.filter(x=>x.stage>=3&&x.stage<=5),offers=c.filter(x=>x.stage===2),pre=c.filter(x=>x.stage<2);
+ const decided=c.filter(x=>x.stage>=3&&x.price!=='intern').length,quoted=c.filter(x=>x.stage>=2&&x.price!=='intern').length;
+ const profit=done.reduce((t,x)=>t+x.value-x.cost,0);
+ return{rev:sum(done),backlog:sum(run),offers:sum(offers),pre:pre.length,hit:quoted?Math.round(decided/quoted*100):0,
+  ppc:done.length?profit/done.length:0,margin:sum(done)?Math.round(profit/sum(done)*100):0,active:c.filter(x=>x.stage<7).length}}
+function kpi(l,v){const k=/timer/i.test(l)?'plan':/hitrate|mål|break/i.test(l)?'oekonomi':/sager|kladder|opgaver/i.test(l)?'sager':/kr|oms|pris|udest|betalt|moms|faste|løn|beholdning|fortjeneste|dæknings|tilbud/i.test(l)?'faktura':'overblik';let n=0;for(const ch of l)n+=ch.charCodeAt(0);return `<div class="kpi"><span class="ti t${n%4}">${svg(k)}</span><div><small>${l}</small><strong>${v}</strong></div></div>`}
+const R={
+overblik(){return dashView()},
+overblikOld3(){const s=stats(),mo=new Date().getMonth(),PR=range(),qc=S.cases.filter(c=>c.stage>=6&&im(c)>=PR[0]&&im(c)<=PR[1]);
+const sales=qc.reduce((t,c)=>t+c.value,0),bl=bilagIn(PR),buy=bl.reduce((t,b)=>t+b.amt,0),sv=sales*.25,kv=bl.reduce((t,b)=>t+b.amt*b.vat/100,0),pay=sv-kv;
+const ytd=S.cases.filter(c=>c.stage>=6).reduce((t,c)=>t+c.value,0),diff=ytd-S.goal*(mo+1)/12;
+const act=S.cases.filter(x=>x.stage<7).sort((a,b)=>b.stage-a.stage).slice(0,6);
+return `${hdr()}${attn()}
+<div class="kpis">${kpi('Omsætning i år',kr(ytd))}${kpi('Mål for året',kr(S.goal))}${kpi('Ordrebeholdning',kr(s.backlog))}${kpi('Åbne tilbud',kr(s.offers))}${kpi('Tilbuds-hitrate',s.hit+' %')}${kpi('Aktive sager',s.active)}</div>
+<div class="panel"><h2>Omsætningsmål</h2><form class="row" id="fg"><label>Forventet omsætning i år, ekskl. moms <input name="goal" type="number" min="0" step="1000" value="${S.goal}"></label><button class="btn">Gem mål</button></form>${chart()}${S.goal?`<p><b class="${diff>=0?'pos':'neg'}">${diff>=0?'Du er '+kr(diff)+' foran planen':'Du er '+kr(-diff)+' bagud i forhold til planen'}</b> · ${Math.round(ytd/S.goal*100)} % af årsmålet er nået.</p>`:''}</div>
+<div class="panel"><h2>Momsafregning, ${PR[2]}</h2><p><label>Periode <select id="per">${[['måned','Måned'],['kvartal','Kvartal'],['halvår','Halvår'],['år','År']].map(([v,l])=>`<option value="${v}" ${S.period===v?'selected':''}>${l}</option>`).join('')}</select></label></p><table><tr><th></th><th class="num">Beløb ekskl. moms</th><th class="num">Moms</th></tr><tr><td>Salg (fakturerede sager)</td><td class="num">${kr(sales)}</td><td class="num">${kr(sv)}</td></tr><tr><td>Køb (${bl.length} bilag)</td><td class="num">${kr(buy)}</td><td class="num">${kr(kv)}</td></tr><tr><td><b>${pay>=0?'Moms til betaling':'Moms til gode'}</b></td><td></td><td class="num"><b class="${pay>=0?'neg':'pos'}">${kr(Math.abs(pay))}</b></td></tr></table><br><button class="btn" data-v="bilag">Læg bilag ind</button><p class="sub">Salgsmoms er 25 % af de fakturerede sager i perioden. Købsmoms kommer fra de bilag, du har lagt ind.</p></div>
+<div class="panel"><h2>Sager i gang</h2><table><tr><th>Sag</th><th>Kunde</th><th>Fase</th><th class="num">Værdi</th></tr>${act.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(cust(x.cid))}</td><td>${STAGES[x.stage]}</td><td class="num">${kr(x.value)}</td></tr>`).join('')}</table></div>`},
+overblikOld(){const s=stats();
+ const act=S.cases.filter(x=>x.stage<7).sort((a,b)=>b.stage-a.stage).slice(0,5);
+ return `<h1>Godmorgen</h1><p class="sub">Her er status på virksomheden lige nu.</p>
+ <div class="kpis">${kpi('Aktive sager',s.active)}${kpi('Ordrebeholdning',kr(s.backlog))}${kpi('Åbne tilbud',kr(s.offers))}${kpi('Tilbuds-hitrate',s.hit+' %')}</div>
+ <div class="panel"><h2>Sager i gang</h2><table><tr><th>Sag</th><th>Kunde</th><th>Fase</th><th class="num">Værdi</th></tr>
+ ${act.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(cust(x.cid))}</td><td>${STAGES[x.stage]}</td><td class="num">${kr(x.value)}</td></tr>`).join('')}</table></div>`},
+kunder(){return `<h1>Kunder</h1><p class="sub">Alle kunder og deres sager samlet ét sted.</p>
+ <div class="panel">${custForm()}<input id="q" placeholder="Søg på navn eller kundenummer" style="margin-bottom:10px;width:100%;max-width:340px">
+ <table><tr><th>Kunde</th><th>Kontakt</th><th>Telefon</th><th>CVR</th><th class="num">Sager</th><th></th></tr>
+ ${S.customers.map(c=>`<tr data-s="${esc((c.name+' '+(1000+c.id)).toLowerCase())}"><td><b>${esc(c.name)}</b> <small style="color:var(--muted)">#${1000+c.id}</small><br><small style="color:var(--muted)">${esc([c.addr,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')||c.note||'')}</small></td><td>${esc(c.contact||'')}${c.email?'<br><small style="color:var(--muted)">'+esc(c.email)+'</small>':''}</td><td>${esc(c.phone||'')}</td><td>${esc(c.cvr||'')}</td><td class="num">${S.cases.filter(x=>x.cid===c.id).length}</td><td><button class="btn ghost" data-ce="${c.id}">Rediger</button> <button class="btn ghost" data-newcase="${c.id}">Opret sag</button>${S.cases.some(x=>x.cid===c.id)?'':` <button class="btn ghost" data-cd="${c.id}">Slet</button>`}</td></tr>`).join('')}</table></div>`},
+sager(){if(nr)return reqPage();if(nc)return newCasePage();if(oc)return detail();return `<h1>Sager</h1><p class="sub">Fra forespørgsel til afsluttet projekt. Flyt en sag videre, når fasen er klaret.</p>
+ <p><button class="btn" data-nr="1">+ Ny forespørgsel</button> <button class="btn ghost" data-nc="1">+ Opret ny sag</button></p>
+ <div class="board">${STAGES.map((st,i)=>{const cs=S.cases.filter(x=>x.stage===i);return `<section class="col"><h3>${st}<span>${cs.length}</span></h3>${cs.map(x=>`<div class="card"><b>${esc(x.title)}</b><small>${esc(cust(x.cid))} · ${x.type} · ${PL[x.price||'tilbud']}${x.value?' · '+kr(x.value):''}</small><button class="btn" data-open="${x.id}">Åbn</button> ${i>0?`<button class="btn ghost" data-mv="${x.id}" data-d="-1" aria-label="Flyt tilbage">←</button> `:''}${i<7?`<button class="btn ghost" data-mv="${x.id}" data-d="1">Næste fase →</button>`:''}</div>`).join('')||'<div class="empty">Ingen sager</div>'}</section>`}).join('')}</div>`},
+materialer(){return mt==='yd'?ydView():R.materialerOld().replace('</p>','</p>'+matTabs())},
+materialerOld(){return `<h1>Materialer</h1><p class="sub">Dit eget katalog til overslag og tilbud. Avancen regnes ud fra kost- og salgspris.</p>
+ <div class="panel"><form class="row" id="fm"><input name="no" placeholder="Varenr." required size="9"><input name="desc" placeholder="Beskrivelse" required><input name="unit" placeholder="Enhed" size="6" required><input name="cost" type="number" step="0.01" placeholder="Kostpris" required size="8"><input name="sale" type="number" step="0.01" placeholder="Salgspris" required size="8"><button class="btn">Tilføj materiale</button></form>
+ <table><tr><th>Varenr.</th><th>Beskrivelse</th><th>Enhed</th><th class="num">Kostpris</th><th class="num">Minimumspris</th><th class="num">Salgspris</th><th class="num">Avance</th><th>Leverandør</th></tr>
+ ${S.materials.map(m=>{const a=Math.round((m.sale-m.cost)/m.sale*100);return `<tr><td>${esc(m.no)}</td><td>${esc(m.desc)}</td><td>${esc(m.unit)}</td><td class="num">${kr(m.cost)}</td><td class="num">${m.min?kr(m.min):'–'}</td><td class="num">${kr(m.sale)}</td><td class="num ${a<20?'neg':'pos'}">${a} %</td><td>${esc(m.supplier||'')}</td></tr>`}).join('')}</table></div>`},
+plan(){return planView()},
+udseende(){return udView()},
+medarbejdere(){return empView()},
+faktura(){return vi&&invById(vi)?invDetail(invById(vi)):invList()},
+bilag(){const L=S.bilag.filter(b=>bf==='alle'||b.cid==bf).sort((a,b)=>b.d.localeCompare(a.d)),tot=L.reduce((t,b)=>t+b.amt,0),vt=L.reduce((t,b)=>t+b.amt*b.vat/100,0);
+const title=id=>id?esc((S.cases.find(c=>c.id==id)||{title:'–'}).title):'Fast drift';
+return `<h1>Bilag</h1><p class="sub">Indkøb og udgifter. Bilagene styrer din købsmoms og knyttes til en sag.</p>
+<div class="panel"><h2>Indbakke</h2><div class="dz" id="dz">Træk bilag hertil (PDF eller billede), eller <button type="button" class="btn" id="cam">Scan med kamera</button> <button type="button" class="btn ghost" id="pick">vælg filer</button><input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fi" multiple accept="image/*,.pdf" hidden></div>${msg?`<p class="neg">${esc(msg)}</p>`:''}${S.inbox.length?`<table><tr><th>Fil</th><th>Modtaget</th><th></th></tr>${S.inbox.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.d}</td><td>${isImg(x)&&SM?`<button class="btn" data-scan="${x.id}" ${scanning?'disabled':''}>${scanning===x.id?'Aflæser…':'Aflæs'}</button> `:''}<button class="btn" data-reg="${x.id}">Registrér</button> <button class="btn ghost" data-dl="${x.id}" data-fn="${esc(x.name)}">Hent</button> <button class="btn ghost" data-ix="${x.id}">Fjern</button></td></tr>`).join('')}</table>`:'<p class="sub">Ingen bilag venter på at blive registreret.</p>'}<p class="sub">Filerne gemmes i din browser. Modtagelse på e-mail fra leverandører kræver en server og er ikke med endnu.</p></div>
+<div class="panel"><form class="row" id="fb">${pend?`<div style="width:100%"><b>Registrerer:</b> ${esc((S.inbox.find(x=>x.id===pend)||{}).name||'')} <button type="button" class="btn ghost" data-pc="1">Annullér</button>${pre?'<br><small>Aflæst automatisk af Claude. Tjek tallene, og vælg sag.</small>':''}</div>`:''}<input name="d" type="date" value="${new Date().toISOString().slice(0,10)}" required><input name="v" placeholder="Leverandør" required><input name="t" placeholder="Beskrivelse"><input name="amt" type="number" step="0.01" min="0" placeholder="Beløb ekskl. moms" required><select name="vat"><option value="25">Moms 25 %</option><option value="0">Ingen moms</option></select><select name="cat">${['Materialer','Brændstof','Værktøj','Øvrigt'].map(x=>`<option>${x}</option>`).join('')}</select><select name="car"><option value="0">Intet køretøj</option>${carOpts()}</select><select name="cid"><option value="0">Fast drift (ingen sag)</option>${S.cases.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select><button class="btn">Tilføj bilag</button></form>
+<p><label>Vis <select id="bfl"><option value="alle">Alle bilag</option><option value="0" ${bf==='0'?'selected':''}>Fast drift</option>${S.cases.map(c=>`<option value="${c.id}" ${bf==c.id?'selected':''}>${esc(c.title)}</option>`).join('')}</select></label></p>
+<table><tr><th>Nr.</th><th>Dato</th><th>Leverandør</th><th>Beskrivelse</th><th>Kategori</th><th>Sag</th><th class="num">Ekskl. moms</th><th class="num">Moms</th><th class="num">Inkl. moms</th><th></th></tr>${L.map(b=>`<tr><td>${b.id}</td><td>${b.d.split('-').reverse().join('-')}</td><td>${esc(b.v)}</td><td>${esc(b.t||'')}</td><td>${esc(b.cat||'')}${b.car?' · '+esc(carName(b.car)):''}</td><td>${title(b.cid)}</td><td class="num">${kr(b.amt)}</td><td class="num">${kr(b.amt*b.vat/100)}</td><td class="num">${kr(b.amt*(1+b.vat/100))}</td><td>${b.file?`<button class="btn ghost" data-dl="${b.file}" data-fn="${esc(b.fn||'bilag')}">Bilag</button> `:''}<button class="btn ghost" data-bd="${b.id}">Slet</button></td></tr>`).join('')}<tr><td colspan="6"><b>I alt (${L.length} bilag)</b></td><td class="num"><b>${kr(tot)}</b></td><td class="num"><b>${kr(vt)}</b></td><td class="num"><b>${kr(tot+vt)}</b></td><td></td></tr></table></div>`},
+oekonomi(){return ecView()},
+oekOversigt(){const s=stats(),max=Math.max(1,...STAGES.map((_,i)=>S.cases.filter(x=>x.stage===i).reduce((t,x)=>t+x.value,0)));
+ return `<h1>Økonomi</h1><p class="sub">Nøgletal beregnet ud fra dine sager.</p>
+ <div class="kpis">${kpi('Omsætning (faktureret)',kr(s.rev))}${kpi('Ordrebeholdning',kr(s.backlog))}${kpi('Fortjeneste pr. sag',kr(s.ppc))}${kpi('Dækningsgrad',s.margin+' %')}${kpi('Tilbuds-hitrate',s.hit+' %')}</div>
+ <div class="panel"><h2>Værdi pr. fase</h2><table><tr><th>Fase</th><th>Sager</th><th>Værdi</th><th></th></tr>
+ ${STAGES.map((st,i)=>{const cs=S.cases.filter(x=>x.stage===i),v=cs.reduce((t,x)=>t+x.value,0);return `<tr><td>${st}</td><td>${cs.length}</td><td>${kr(v)}</td><td><div class="bar"><i style="width:${v/max*100}%"></i></div></td></tr>`}).join('')}</table></div>`}
+};
+function draw(){applyUI();menu();topbar();bnav();document.getElementById('view').innerHTML=R[cur]();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v){cur=b.dataset.v;vi=0;oc=null;nc=false;nr=false;draw()}
+ else if(b.dataset.mv){const c=S.cases.find(x=>x.id==b.dataset.mv);c.stage=Math.min(7,Math.max(0,c.stage+ +b.dataset.d));save();const y=scrollY;draw();scrollTo(0,y)}
+ else if(b.dataset.newcase){cur='sager';oc=null;nr=false;nc=true;ncCid=+b.dataset.newcase;draw()}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));if(!['fc','fs','fm'].includes(f.id))return;
+ if(f.id==='fc'){const rec={name:d.name,contact:d.contact,phone:d.phone,email:d.email,addr:d.addr,zip:d.zip,city:d.city,cvr:d.cvr,note:d.note||''};if(d.id){const c=S.customers.find(x=>x.id==d.id);if(c)Object.assign(c,rec);edC=0}else S.customers.push(Object.assign({id:S.nextId++},rec))}
+ if(f.id==='fs')S.cases.push({id:S.nextId++,title:d.title,type:d.type,cid:+d.cid,stage:0,value:+d.value||0,cost:0,est:{s:0,l:0,mats:[]},log:[]});
+ if(f.id==='fm')S.materials.push({id:S.nextId++,no:d.no,desc:d.desc,unit:d.unit,cost:+d.cost,min:0,sale:+d.sale,supplier:''});
+ save();draw()
+});
+draw();
+</script>
+</body>
+</html>
