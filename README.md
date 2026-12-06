@@ -1,17 +1,25 @@
-[README.md](https://github.com/user-attachments/files/35918463/README.md)
 # MesterLog
 
 Digital drift og projektstyring til håndværksvirksomheder.
 
 Siden er én fil: `index.html`. Der er ingen byggetrin.
 
-## Læg den på Vercel
-1. Læg `index.html` i et GitHub-repository.
-2. I Vercel: Add New, Project, vælg repositoryet.
-3. Framework Preset: Other. Lad Build Command og Output Directory stå tomme. Tryk Deploy.
-4. Åbn projektet, vælg Settings, Domains, og tilføj mesterlog.dk og www.mesterlog.dk.
-5. Hos one.com sætter du de DNS-records ind, som Vercel viser.
+## Opdater siden
+1. Erstat `index.html` i GitHub-repositoryet med den nye fil.
+2. Vercel udgiver automatisk den nye version.
+
+## Login, virksomheder og roller
+- Data ligger i Supabase-projektet "mesterlog" (EU, Frankfurt). Hver virksomhed ser kun sine egne data.
+- Nye virksomheder oprettes kun med en invitationskode (MESTER-…) og kræver et CVR-nummer på 8 cifre.
+- Medarbejdere inviteres under Konto med en kode (MEDARB-…) og et link. De opretter selv deres login.
+- Roller: Ejer og administrator ser alt. Leder ser og laver tilbud, opgaver og priser. Svend og lærling ser deres opgaver og lægger timer ind.
+- Data er delt i tre dele, som databasen beskytter efter rolle: drift (alle roller), priser (leder og op) og økonomi (ejer og administrator).
+
+## Skal gøres i Supabase
+- Authentication, URL Configuration: sæt Site URL til https://mesterlog.dk og tilføj https://mesterlog.dk og https://www.mesterlog.dk som Redirect URLs.
+- Før du inviterer andre: sæt en egen e-mailafsender op (SMTP) under Authentication.
+- Opgradér til en betalt plan, før rigtige kunder bruger MesterLog.
 
 ## Bemærk
-- Data gemmes i browseren. Brug Udseende, Sikkerhedskopi til at eksportere og importere.
-- AI-funktionerne (kvitteringsaflæsning og overslag) virker kun i Claude. Her er de slået fra.
+- AI-funktionerne (kvitteringsaflæsning og overslag med AI) er slået fra her. De kræver en server med en API-nøgle.
+- To brugere, der gemmer samtidig, kan overskrive hinanden. Siden viser en besked, hvis det sker.
