@@ -20,6 +20,11 @@ Siden er én fil: `index.html`. Der er ingen byggetrin.
 - Før du inviterer andre: sæt en egen e-mailafsender op (SMTP) under Authentication.
 - Opgradér til en betalt plan, før rigtige kunder bruger MesterLog.
 
+## Invitationer på e-mail
+- Når du inviterer en medarbejder under Konto, sendes invitationen automatisk fra mesterlog.dk. Det sker via funktionen `send-invite` i Supabase og tjenesten Resend.
+- Det kræver, at secret `RESEND_API_KEY` er sat i Supabase (Edge Functions, Secrets) og at mesterlog.dk er verificeret i Resend. Uden det viser siden en besked, som du kan sende selv.
+- Valgfrie secrets: `MAIL_FROM` (fx `MesterLog <noreply@mesterlog.dk>`) og `SITE_URL`.
+
 ## Bemærk
 - AI-funktionerne (kvitteringsaflæsning og overslag med AI) er slået fra her. De kræver en server med en API-nøgle.
 - To brugere, der gemmer samtidig, kan overskrive hinanden. Siden viser en besked, hvis det sker.
