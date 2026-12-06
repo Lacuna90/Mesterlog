@@ -7,6 +7,35 @@
 <meta name="description" content="MesterLog: digital drift og projektstyring til håndværksvirksomheder">
 <meta name="theme-color" content="#2f5fd0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%A8%3C/text%3E%3C/svg%3E">
+<style id="authcss">
+body.locked .app{display:none}
+#auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#f5f7fa;padding:16px;overflow:auto;font-family:Inter,Barlow,system-ui,sans-serif;color:#1c2733}
+#auth[hidden]{display:none}
+.acard{width:100%;max-width:400px;background:#fff;border:1px solid #e4e8ee;border-radius:14px;padding:26px;box-shadow:0 4px 24px rgba(16,24,40,.07)}
+.alogo{font:700 28px 'Barlow Condensed',sans-serif;margin-bottom:14px}.alogo b{color:#2f5fd0}
+#atabs{display:flex;gap:6px;margin-bottom:14px}
+#atabs button{flex:1;padding:9px;border:1px solid #e4e8ee;background:#fff;border-radius:8px;font:600 14px Inter,sans-serif;cursor:pointer;color:#44505c}
+#atabs button.on{background:#2f5fd0;color:#fff;border-color:#2f5fd0}
+.acard form{display:grid;gap:10px}
+.acard label{display:grid;gap:4px;font-size:13px;color:#667482}
+.acard input{padding:10px;border:1px solid #d6dde2;border-radius:8px;font:16px Inter,sans-serif;background:#fff;color:#1c2733}
+.abtn{padding:11px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.acard a{font-size:13px;color:#2f5fd0}
+.acard small{color:#667482;font-size:12px;line-height:1.4}
+#amsg{min-height:20px;margin:12px 0 0;font-size:14px;color:#b9452c}#amsg.ok{color:#1a9a5a}
+#sync{position:fixed;right:12px;bottom:12px;z-index:30;padding:5px 12px;border-radius:14px;background:#1c2733;color:#fff;font:500 12px Inter,sans-serif;display:none;opacity:.92}
+#sync.ok{background:#1a9a5a}#sync.bad{background:#b9452c}
+#banner{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:60;background:#fff;color:#1c2733;border:1px solid #e4e8ee;border-left:4px solid #f2b01e;border-radius:10px;padding:10px 14px;font:14px Inter,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:92vw}
+#banner[hidden]{display:none}#banner button{margin-left:8px;padding:5px 10px;border-radius:6px;border:1px solid #d6dde2;background:#fff;cursor:pointer;font:600 13px Inter,sans-serif}
+#wk{max-width:720px;margin:0 auto;padding:0 14px 40px;font-family:Inter,Barlow,system-ui,sans-serif;color:var(--ink);min-height:100vh}
+#wk header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0}
+#wk .wtabs{display:flex;gap:6px;margin-bottom:14px}#wk .wtabs .btn{flex:1}
+#wk .wcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+#wk .wcard h3{margin:0 0 4px;font:600 16px Inter,sans-serif}
+#wk .wd{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+#wk a{color:var(--accent)}
+@media (prefers-color-scheme:dark){#auth{background:#0f1620;color:#e6edf3}.acard{background:#18212c;border-color:#263241}.acard input{background:#0f1620;color:#e6edf3;border-color:#263241}#atabs button{background:#18212c;border-color:#263241;color:#c3ced9}#banner{background:#18212c;color:#e6edf3;border-color:#263241}#banner button{background:#0f1620;color:#e6edf3;border-color:#263241}}
+</style>
 
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -138,7 +167,7 @@ input,select,textarea{font-size:16px}form.row>*{flex:1 1 150px}.btn{padding:10px
 <nav aria-label="Hovedmenu"><div class="logo">Mester<b>Log</b></div><div id="co"></div><div id="menu"></div></nav>
 <div class="shell"><header id="top"></header><main id="view"></main><div id="bnav"></div><div id="more" hidden></div></div>
 </div>
-<script>
+<script id="appsrc" type="text/plain">
 const STAGES=['Forespørgsel','Overslag','Tilbud','Ordre','Planlægning','Udførelse','Fakturering','Afslutning'];
 const KEY='mesterlog-v1';
 const seed={
@@ -159,20 +188,21 @@ const seed={
   {id:4,no:'MA-HV10',desc:'Vægmaling hvid, 10 L',unit:'spand',cost:430,min:520,sale:645,supplier:'Malergrossisten'}],
  nextId:20};
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+S=window.__INIT__||null;
 if(!S)S=JSON.parse(JSON.stringify(seed));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(window.__cloudSave)window.__cloudSave(S)}
 S.rates=S.rates||{s:495,l:285,sc:310,lc:170};
 function ensure(c){c.price=c.price||'tilbud';c.type=c.type||'Entreprise';c.est=c.est||{s:0,l:0,mats:[]};c.log=c.log||[];if(c.stage>=6&&c.invM==null)c.invM=Math.min(new Date().getMonth(),c.id+3)}
-S.goal=S.goal||500000;if(S.other==null)S.other=60000;
+if(S.goal==null)S.goal=500000;if(S.other==null)S.other=60000;
 const im=c=>c.invM!=null?c.invM:new Date().getMonth();
 const NOW=new Date(),YR=NOW.getFullYear();let bf='alle';
 if(!S.bilag){const p=(m,d)=>YR+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');S.bilag=[{id:1,d:p(10,14),v:'Byggegrossisten',t:'Gips og isolering',amt:12400,vat:25,cid:2},{id:2,d:p(11,5),v:'Fliselageret',t:'Klinker til badeværelse',amt:8600,vat:25,cid:1},{id:3,d:p(11,12),v:'Shell',t:'Brændstof',amt:2100,vat:25,cid:0},{id:4,d:p(3,20),v:'Malergrossisten',t:'Maling',amt:3200,vat:25,cid:5}]}
 S.period=S.period||'kvartal';
 S.inbox=S.inbox||[];let pend=0,msg='';
 const IDB=new Promise(r=>{try{const q=indexedDB.open('ml-files',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
-const fput=async(id,blob)=>{const db=await IDB;if(!db)return false;return new Promise(r=>{try{const t=db.transaction('f','readwrite');t.objectStore('f').put(blob,id);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})};
-const fget=async id=>{const db=await IDB;if(!db)return null;return new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})};
+const fput0=async(id,blob)=>{const db=await IDB;if(!db)return false;return new Promise(r=>{try{const t=db.transaction('f','readwrite');t.objectStore('f').put(blob,id);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})};
+const fget0=async id=>{const db=await IDB;if(!db)return null;return new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})};
+const fput=(id,b)=>window.__fput(id,b),fget=id=>window.__fget(id);
 async function addFiles(fl){msg='';const added=[];for(const f of Array.from(fl)){if(f.size>8e6){msg='Filen '+f.name+' er over 8 MB og blev ikke tilføjet.';continue}const id=S.nextId++;if(!await fput('f'+id,f)){msg='Filer kan ikke gemmes i denne browser.';break}S.inbox.push({id,name:f.name,type:f.type,d:today()});added.push(id)}save();redraw();if(added.length===1&&SM&&isImg(S.inbox.find(x=>x.id===added[0])))scan(added[0])}
 let SM=null,scanning=0,pre=null;
 try{if(window.claude&&claude.use)claude.use('sample').then(s=>{SM=s;if(s&&cur==='bilag')redraw()}).catch(()=>{})}catch(e){}
@@ -211,7 +241,7 @@ if(!S.tasks){const m=startWk();S.tasks=[{id:9001,cid:2,t:'Nedrivning',date:iso(m
 S.cars=S.cars||[{id:9201,name:'Varevogn 1',plate:'AB 12 345',emp:9101},{id:9202,name:'Varevogn 2',plate:'CD 67 890',emp:9102}];
 S.fixed=S.fixed||[{id:9301,name:'Husleje værksted',cat:'Husleje',amt:12000,per:'md',vat:0,car:0},{id:9302,name:'Erhvervsforsikring',cat:'Forsikring',amt:18000,per:'år',vat:0,car:0},{id:9303,name:'Regnskabsprogram',cat:'Programmer og abonnementer',amt:450,per:'md',vat:25,car:0},{id:9304,name:'Leasing varevogn 1',cat:'Leasing',amt:4500,per:'md',vat:25,car:9201}];
 S.staff.forEach(s=>{if(s.wage==null)Object.assign(s,{wage:/lærling/i.test(s.name)?120:250,hrs:160,pen:8,fer:12.5,sh:4,atp:100})});
-S.bilag.forEach(b=>{if(b.cat==null){b.cat=/brændstof|diesel|benzin/i.test(b.t||'')?'Brændstof':'Materialer';b.car=b.cat==='Brændstof'?S.cars[0].id:0}});
+S.bilag.forEach(b=>{if(b.cat==null){b.cat=/brændstof|diesel|benzin/i.test(b.t||'')?'Brændstof':'Materialer';b.car=b.cat==='Brændstof'?((S.cars[0]||{}).id||0):0}});
 if(!S.carDemo){S.carDemo=1;const p=(m,d)=>YR+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');[[10,3,'Shell',1850,9201],[10,21,'Q8',1620,9202],[11,9,'Shell',1980,9201]].forEach(([m,d,v,a,c])=>S.bilag.push({id:S.nextId++,d:p(m,d),v,t:'Diesel',amt:a,vat:25,cid:0,cat:'Brændstof',car:c}))}
 let et='over';
 const mo=x=>x.per==='md'?x.amt:x.per==='kv'?x.amt/3:x.amt/12;
@@ -224,9 +254,9 @@ const dueOf=i=>iso(addD(pd(i.date||iso(new Date())),i.terms||14)),invSt=i=>i.sta
 const invLabel=id=>{const i=invById(id);return i?SL[invSt(i)]:''},invTot=i=>{const ex=i.lines.reduce((t,l)=>t+l.q*l.p,0);return{ex,vat:ex*.25,tot:ex*1.25}};
 const badge=s=>`<span class="bd ${s==='betalt'?'ok':s==='forfalden'?'bad':s==='sendt'?'wait':''}">${SL[s]}</span>`;
 function syncInv(i){const c=S.cases.find(x=>x.id===i.cid);if(c)c.value=Math.round(invTot(i).ex)}
-function createInvoice(c){const lines=[];let hs=0,hl=0;c.log.forEach(x=>{if(x.k==='t'){if(x.r==='s')hs+=x.h;else hl+=x.h}});
+function createInvoice(c){const lines=[];let hs=0,hl=0;allLog(c).forEach(x=>{if(x.k==='t'){if(x.r==='s')hs+=x.h;else hl+=x.h}});
 if(c.price!=='overslag'&&c.value)lines.push({t:'Aftalt pris iht. tilbud: '+c.title,q:1,u:'stk',p:c.value});
-else{if(hs)lines.push({t:'Svendetimer',q:hs,u:'t',p:S.rates.s});if(hl)lines.push({t:'Lærlingetimer',q:hl,u:'t',p:S.rates.l});const mm={};c.log.forEach(x=>{if(x.k==='m')mm[x.m]=(mm[x.m]||0)+x.q});Object.keys(mm).forEach(k=>{const m=mat(k);lines.push({t:m.desc,q:mm[k],u:m.unit,p:m.sale})});const ak=actual(c);if(ak.km)lines.push({t:'KM kørsel',q:ak.km,u:'km',p:kmRate().sale})}
+else{if(hs)lines.push({t:'Svendetimer',q:hs,u:'t',p:S.rates.s});if(hl)lines.push({t:'Lærlingetimer',q:hl,u:'t',p:S.rates.l});const mm={};allLog(c).forEach(x=>{if(x.k==='m')mm[x.m]=(mm[x.m]||0)+x.q});Object.keys(mm).forEach(k=>{const m=mat(k);lines.push({t:m.desc,q:mm[k],u:m.unit,p:m.sale})});const ak=actual(c);if(ak.km)lines.push({t:'KM kørsel',q:ak.km,u:'km',p:kmRate().sale})}
 if(!lines.length)lines.push({t:c.title,q:1,u:'stk',p:0});
 const i={id:S.nextId++,nr:YR+'-'+(S.invNo++),cid:c.id,cu:c.cid,date:iso(new Date()),terms:S.co.terms||14,lines,status:'kladde',ch:'',sent:'',paid:''};
 S.invoices.push(i);c.invId=i.id;c.invoice=today();c.invM=new Date().getMonth();c.stage=Math.max(c.stage,6);syncInv(i);return i}
@@ -320,7 +350,7 @@ W.moms=`<div class="panel"><h2>Momsafregning, ${PR[2]}</h2><p><label>Periode <se
 W.besog=`<div class="panel"><h2>Kommende kundebesøg</h2>${vis.length?`<table><tr><th>Dato</th><th>Kunde</th><th>Sag</th></tr>${vis.map(t=>{const c=S.cases.find(x=>x.id===t.cid)||{};return `<tr><td>${fdt(t.date)}${t.time?' '+esc(t.time):''}</td><td>${esc(cust(c.cid))}</td><td>${esc(c.title||'–')}</td></tr>`}).join('')}</table>`:'<div class="empty">Ingen planlagte kundebesøg.</div>'}</div>`;
 W.sager=`<div class="panel"><h2>Sager i gang</h2><table><tr><th>Sag</th><th>Kunde</th><th>Fase</th><th class="num">Værdi</th></tr>${act.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(cust(x.cid))}</td><td>${STAGES[x.stage]}</td><td class="num">${kr(x.value)}</td></tr>`).join('')}</table></div>`;return W}
 function dhdr(){return `<div class="dhead"><div>${hdr()}</div><div class="dbtn"><button class="btn ghost" data-dedit="1">${dedit?'Færdig':'Tilpas dashboard'}</button>${dedit?' <button class="btn ghost" data-dreset="1">Nulstil</button>':''}</div></div>${dedit?'<p class="sub">Træk kortene rundt, eller brug pilene. Tryk på Færdig, når du er tilfreds.</p>':''}`}
-function dashView(){const D=dashState(),W=dashWidgets(),ed=dedit,meta=id=>DW.find(w=>w[0]===id),size=id=>{const m=meta(id);return m[2]==='kpi'?'s1':(D.size[id]||m[3])==='half'?'s2':'s4'},vis=D.order.filter(id=>!D.hidden.includes(id)),hid=D.hidden.filter(id=>meta(id));
+function dashView(){const D=dashState(),W=dashWidgets(),ed=dedit,meta=id=>DW.find(w=>w[0]===id),size=id=>{const m=meta(id);return m[2]==='kpi'?'s1':(D.size[id]||m[3])==='half'?'s2':'s4'},vis=D.order.filter(id=>!D.hidden.includes(id)&&dOk(id)),hid=D.hidden.filter(id=>meta(id)&&dOk(id));
 const card=id=>`<div class="wg ${size(id)}${ed?' ed':''}" data-id="${id}" ${ed?'draggable="true"':''}>${ed?`<div class="wtool"><span class="sub" style="margin:0">${esc(meta(id)[1])}</span><button class="btn ghost" data-dm="${id}:-1" aria-label="Flyt frem">←</button><button class="btn ghost" data-dm="${id}:1" aria-label="Flyt tilbage">→</button>${meta(id)[2]==='panel'?`<button class="btn ghost" data-dsz="${id}">${size(id)==='s4'?'Halv bredde':'Fuld bredde'}</button>`:''}<button class="btn ghost" data-dh="${id}">Skjul</button></div>`:''}${W[id]}</div>`;
 return `${dhdr()}<div class="dgrid">${vis.map(card).join('')}</div>${ed&&hid.length?`<div class="panel" style="margin-top:16px"><h2>Skjulte kort</h2><p>${hid.map(id=>`<button class="btn ghost" data-ds="${id}">+ ${esc(meta(id)[1])}</button>`).join(' ')}</p></div>`:''}`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur!=='overblik')return;const D=b.dataset,St=dashState();
@@ -334,7 +364,7 @@ else return;save();redraw()});
 document.addEventListener('dragstart',e=>{const w=e.target.closest&&e.target.closest('.wg[draggable]');if(w&&!e.target.closest('input,select,textarea')){e.dataTransfer.setData('text/plain','wg:'+w.dataset.id);e.dataTransfer.effectAllowed='move'}});
 document.addEventListener('dragover',e=>{if(cur!=='overblik')return;document.querySelectorAll('.wg.dov').forEach(x=>x.classList.remove('dov'));const w=e.target.closest&&e.target.closest('.wg');if(w)w.classList.add('dov')});
 document.addEventListener('drop',e=>{if(cur!=='overblik'||!e.dataTransfer)return;const v=e.dataTransfer.getData('text/plain');if(!v.startsWith('wg:'))return;const from=v.slice(3),w=e.target.closest('.wg');if(!w||w.dataset.id===from)return;const o=dashState().order,fi=o.indexOf(from),ti=o.indexOf(w.dataset.id);o.splice(fi,1);const t2=o.indexOf(w.dataset.id);o.splice(fi<ti?t2+1:t2,0,from);save();redraw()});
-function bnav(){const main=['overblik','sager','plan','bilag'],rest=['kunder','medarbejdere','faktura','oekonomi','materialer','udseende'];
+function bnav(){const main=['overblik','sager','plan','bilag'].filter(okView),rest=['kunder','medarbejdere','faktura','oekonomi','materialer','udseende','konto'].filter(okView);
 document.getElementById('bnav').innerHTML=main.map(k=>`<button data-v="${k}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${k==='plan'?'Kalender':VIEWS[k]}</span></button>`).join('')+`<button data-more="1" ${rest.includes(cur)?'aria-current="page"':''}><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mere</span></button>`;
 const m=document.getElementById('more');m.hidden=true;m.innerHTML=rest.map(k=>`<button data-v="${k}">${svg(k)}<span>${VIEWS[k]}</span></button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.more){const m=document.getElementById('more');m.hidden=!m.hidden}});
@@ -343,14 +373,14 @@ ICON.medarbejdere='<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6
 const allStaff=()=>S.staff.concat(S.staffArch),roleOf=s=>s.role||(/lærling/i.test(s.name)?'l':'s'),empName=id=>(allStaff().find(s=>s.id===id)||{name:'–'}).name;
 function ecost(x){const s=x.e&&allStaff().find(z=>z.id===x.e);if(s&&s.hrs>0&&s.wage>0)return wcost(s).t/s.hrs;return S.rates[x.r+'c']}
 function ldate(s){if(!s)return null;let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);return m?new Date(+m[3],+m[2]-1,+m[1],12):null}
-function hrs(match){const T=new Date(),w0=(()=>{const m=monOf(T);m.setHours(0,0,0,0);return m})(),w1=addD(w0,7),r={w:0,m:0,y:0,t:0};S.cases.forEach(c=>c.log.forEach(x=>{if(x.k!=='t'||!match(x))return;const d=ldate(x.iso||x.d);r.t+=x.h;if(d){if(d.getFullYear()===T.getFullYear()){r.y+=x.h;if(d.getMonth()===T.getMonth())r.m+=x.h}if(d>=w0&&d<w1)r.w+=x.h}}));return r}
+function hrs(match){const T=new Date(),w0=(()=>{const m=monOf(T);m.setHours(0,0,0,0);return m})(),w1=addD(w0,7),r={w:0,m:0,y:0,t:0};S.cases.forEach(c=>allLog(c).forEach(x=>{if(x.k!=='t'||!match(x))return;const d=ldate(x.iso||x.d);r.t+=x.h;if(d){if(d.getFullYear()===T.getFullYear()){r.y+=x.h;if(d.getMonth()===T.getMonth())r.m+=x.h}if(d>=w0&&d<w1)r.w+=x.h}}));return r}
 const th=n=>(Math.round(n*100)/100).toLocaleString('da-DK')+' t';
 let stf=0,semp='',smsg='',pv=null,pday='';
 function empForm(s){const v=(k,d)=>esc(String(s&&s[k]!=null?s[k]:d)),f=(l,n,d,x='')=>`<label>${l}<input name="${n}" value="${v(n,d)}" ${x}></label>`;
 return `<form id="fem">${s?`<input type="hidden" name="id" value="${s.id}">`:''}<h3>${s?'Rediger '+esc(s.name):'Ny medarbejder'}</h3><div class="fgrid">${f('Navn','name','','required')}<label>Rolle<select name="role"><option value="s" ${s&&roleOf(s)==='l'?'':'selected'}>Svend</option><option value="l" ${s&&roleOf(s)==='l'?'selected':''}>Lærling</option></select></label>${f('Titel eller fag','title','')}${f('Telefon','phone','')}${f('E-mail','email','','type="email"')}${f('Ansat fra','start','','type="date"')}${f('Timeløn (kr.)','wage',250,'type="number" min="0" step="0.01"')}${f('Timer pr. måned','hrs',160,'type="number" min="0" step="0.5"')}${f('Feriepenge %','fer',12.5,'type="number" min="0" step="0.5"')}${f('SH-betaling %','sh',4,'type="number" min="0" step="0.5"')}${f('Pension %','pen',8,'type="number" min="0" step="0.5"')}${f('ATP m.m. pr. md (kr.)','atp',100,'type="number" min="0" step="1"')}<label class="wide">Note<textarea name="note" rows="2">${esc((s&&s.note)||'')}</textarea></label></div><p style="margin-top:14px"><button class="btn">${s?'Gem ændringer':'Opret medarbejder'}</button> <button type="button" class="btn ghost" data-sc="1">Annullér</button></p></form>`}
 function empView(){const T=hrs(()=>true),wg=S.staff.reduce((t,s)=>t+wcost(s).t,0),un=hrs(x=>!x.e),cur_=stf==='new'?null:S.staff.find(s=>s.id===stf);
 const row=s=>{const h=hrs(x=>x.e===s.id),ph=s.hrs>0?wcost(s).t/s.hrs:0;return `<tr><td><b>${esc(s.name)}</b><br><small style="color:var(--muted)">${esc(s.title||'')}${s.phone?(s.title?' · ':'')+esc(s.phone):''}</small></td><td>${roleOf(s)==='l'?'Lærling':'Svend'}</td><td class="num"><input data-sf="${s.id}:wage" type="number" min="0" step="1" value="${s.wage||0}" style="width:80px"></td><td class="num">${kr(ph)}</td><td class="num">${th(h.w)}</td><td class="num">${th(h.m)}</td><td class="num">${th(h.y)}</td><td><button class="btn ghost" data-sh="${s.id}">Timer</button> <button class="btn ghost" data-se="${s.id}">Rediger</button> <button class="btn ghost" data-sa="${s.id}">Arkivér</button></td></tr>`};
-let det='';if(semp){const id=semp==='none'?0:+semp,es=[];S.cases.forEach(c=>c.log.forEach(x=>{if(x.k==='t'&&(id?x.e===id:!x.e))es.push({c,x,d:ldate(x.iso||x.d)})}));es.sort((a,b)=>(b.d||0)-(a.d||0));det=`<div class="panel"><h2>Timer: ${esc(id?empName(id):'Ikke tildelt')}</h2>${es.length?`<table><tr><th>Dato</th><th>Sag</th><th class="num">Timer</th><th class="num">Km</th><th>Note</th></tr>${es.slice(0,60).map(r=>`<tr><td>${esc(r.x.d||'')}</td><td>${esc(r.c.title)}</td><td class="num">${th(r.x.h)}</td><td class="num">${r.x.km||0}</td><td>${esc(r.x.note||'')}</td></tr>`).join('')}</table>`:'<div class="empty">Ingen registrerede timer.</div>'}</div>`}
+let det='';if(semp){const id=semp==='none'?0:+semp,es=[];S.cases.forEach(c=>allLog(c).forEach(x=>{if(x.k==='t'&&(id?x.e===id:!x.e))es.push({c,x,d:ldate(x.iso||x.d)})}));es.sort((a,b)=>(b.d||0)-(a.d||0));det=`<div class="panel"><h2>Timer: ${esc(id?empName(id):'Ikke tildelt')}</h2>${es.length?`<table><tr><th>Dato</th><th>Sag</th><th class="num">Timer</th><th class="num">Km</th><th>Note</th></tr>${es.slice(0,60).map(r=>`<tr><td>${esc(r.x.d||'')}</td><td>${esc(r.c.title)}</td><td class="num">${th(r.x.h)}</td><td class="num">${r.x.km||0}</td><td>${esc(r.x.note||'')}</td></tr>`).join('')}</table>`:'<div class="empty">Ingen registrerede timer.</div>'}</div>`}
 return `<h1>Medarbejdere</h1><p class="sub">Opret og ret medarbejdere, se timeløn og de timer, de har arbejdet.</p>
 <div class="kpis">${kpi('Aktive medarbejdere',S.staff.length)}${kpi('Timer denne måned',th(T.m))}${kpi('Timer i år',th(T.y))}${kpi('Lønomkostning pr. måned',kr(wg))}</div>
 ${stf?`<div class="panel">${empForm(cur_)}</div>`:'<p><button class="btn" data-sn="1">+ Ny medarbejder</button></p>'}${smsg?`<p class="neg">${esc(smsg)}</p>`:''}
@@ -383,7 +413,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 if(k==='exp'){try{const bl=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='mesterlog-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);bkMsg='Filen er gemt.';bkOk=true}catch(x){bkMsg='Filen kunne ikke gemmes her.';bkOk=false}redraw()}
 else if(k==='pick')document.getElementById('bkf').click();
 else if(k==='no'){bkPend=null;redraw()}
-else if(k==='ok'&&bkPend){try{localStorage.setItem(KEY,JSON.stringify(bkPend));location.reload()}catch(x){bkMsg='Dataene kunne ikke gemmes i denne browser.';bkOk=false;redraw()}}});
+else if(k==='ok'&&bkPend){window.__cloudReplace(bkPend).then(ok=>{if(ok)location.reload();else{bkMsg='Dataene kunne ikke gemmes.';bkOk=false;redraw()}})}});
 document.addEventListener('change',e=>{if(e.target.id!=='bkf')return;const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||!Array.isArray(o.cases)||!Array.isArray(o.customers))throw 0;bkPend=o;bkMsg='';redraw()}).catch(()=>{bkMsg='Filen ser ikke ud til at være en sikkerhedskopi fra MesterLog.';bkOk=false;redraw()})});
 let nr=false,aiBusy=false,aiMsg='',bmsg='',cmsg='';
 async function prep(f){try{const bm=await createImageBitmap(f),mk=(m,q,out)=>{const r=Math.min(1,m/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return out==='b'?new Promise(r=>cv.toBlob(r,'image/jpeg',q)):cv.toDataURL('image/jpeg',q)};return{blob:await mk(1280,.8,'b'),th:mk(150,.6,'d')}}catch(e){return null}}
@@ -559,19 +589,19 @@ let oc=null,tab='kalk';
 const today=()=>new Date().toLocaleDateString('da-DK');
 const mat=id=>S.materials.find(m=>m.id==id)||{desc:'?',cost:0,sale:0,unit:''};
 function calc(c){const e=c.est,mc=e.mats.reduce((t,x)=>t+x.q*mat(x.m).cost,0),ms=e.mats.reduce((t,x)=>t+x.q*mat(x.m).sale,0),labor=e.s*S.rates.s+e.l*S.rates.l;return{mc,ms,labor,hrs:e.s+e.l,price:Math.round(labor+ms),cost:mc+e.s*S.rates.sc+e.l*S.rates.lc}}
-function actual(c){let h=0,hc=0,hs=0,mc=0,ms=0,km=0;c.log.forEach(x=>{if(x.k==='t'){h+=x.h;hs+=x.h*S.rates[x.r];hc+=x.h*ecost(x);km+=x.km||0}else{mc+=x.q*mat(x.m).cost;ms+=x.q*mat(x.m).sale}});const kq=kmRate();return{h,hc,hs,mc,ms,km,kc:km*kq.cost,ks:km*kq.sale}}
+function actual(c){let h=0,hc=0,hs=0,mc=0,ms=0,km=0;allLog(c).forEach(x=>{if(x.k==='t'){h+=x.h;hs+=x.h*S.rates[x.r];hc+=x.h*ecost(x);km+=x.km||0}else{mc+=x.q*mat(x.m).cost;ms+=x.q*mat(x.m).sale}});const kq=kmRate();return{h,hc,hs,mc,ms,km,kc:km*kq.cost,ks:km*kq.sale}}
 function detail(){const c=S.cases.find(x=>x.id===oc);if(!c){oc=null;return R.sager()}
 if(c.price==='intern'&&(tab==='kalk'||tab==='besog'))tab='log';
 const k=calc(c),a=actual(c),e=c.est;
 const opts=S.materials.map(m=>`<option value="${m.id}">${esc(m.desc)} (${esc(m.unit)})</option>`).join('');
-const tabs=[['info','Oplysninger'],...(c.price==='intern'?[]:[['besog','Besøg'],['kalk',c.price==='overslag'?'Overslag':'Tilbud']]),['plan','Opgaver'],['log','Driftslog'],['afs','Afslutning']].map(([t,l])=>`<button class="btn${tab===t?'':' ghost'}" data-tab="${t}">${l}</button>`).join(' ');
+const tabs=[['info','Oplysninger'],...(c.price==='intern'?[]:[['besog','Besøg'],['kalk',c.price==='overslag'?'Overslag':'Tilbud']]),['plan','Opgaver'],['log','Driftslog'],...(canFin()?[['afs','Afslutning']]:[])].map(([t,l])=>`<button class="btn${tab===t?'':' ghost'}" data-tab="${t}">${l}</button>`).join(' ');
 let b='';
 if(tab==='kalk'){b=`<div class="panel"><h2>Estimering af timer</h2><form class="row" id="fh"><label>Svendetimer <input name="s" type="number" min="0" step="0.5" value="${e.s}"></label><label>Lærlingetimer <input name="l" type="number" min="0" step="0.5" value="${e.l}"></label><button class="btn">Gem timer</button></form><p class="sub">Timepris: svend ${kr(S.rates.s)}, lærling ${kr(S.rates.l)}</p></div>
 <div class="panel"><h2>Materialevalg</h2><form class="row" id="fa"><select name="m">${opts}</select><input name="q" type="number" min="0" step="any" placeholder="Antal" required><button class="btn">Tilføj til listen</button></form>${e.mats.length?`<table><tr><th>Materiale</th><th class="num">Antal</th><th class="num">Indkøb</th><th class="num">Salg</th><th></th></tr>${e.mats.map((x,i)=>{const m=mat(x.m);return `<tr><td>${esc(m.desc)}</td><td class="num">${x.q} ${esc(m.unit)}</td><td class="num">${kr(x.q*m.cost)}</td><td class="num">${kr(x.q*m.sale)}</td><td><button class="btn ghost" data-rm="${i}">Fjern</button></td></tr>`}).join('')}</table>`:'<div class="empty">Ingen materialer endnu. Vælg fra kataloget ovenfor.</div>'}</div>
 <div class="kpis">${kpi('Arbejdsløn',kr(k.labor))}${kpi('Materialer, salgspris',kr(k.ms))}${kpi('Beregnet tilbudspris',kr(k.price))}${kpi('Avance',k.price?Math.round((k.price-k.cost)/k.price*100)+' %':'–')}</div><button class="btn" data-price="1">${c.price==='overslag'?'Brug som overslag':'Brug som tilbudspris'}</button>`}
 else if(tab==='log'){b=`<div class="panel"><h2>Tidsregistrering</h2><form class="row" id="ft"><select name="e">${S.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="0">Ikke tildelt (svend)</option></select><input name="dt" type="date" value="${iso(new Date())}" required><input name="h" type="number" min="0" step="0.5" placeholder="Timer" required><input name="km" type="number" min="0" placeholder="Km kørsel"><input name="note" placeholder="Dagens udførte arbejde"><button class="btn">Registrér tid</button></form>
 <h2>Materialelog</h2><form class="row" id="fl"><select name="m">${opts}</select><input name="q" type="number" min="0" step="any" placeholder="Antal" required><button class="btn">Registrér materiale</button></form></div>
-<div class="panel"><h2>Driftslog</h2>${c.log.length?`<table><tr><th>Dato</th><th>Registrering</th><th>Note</th></tr>${[...c.log].reverse().map(x=>x.k==='t'?`<tr><td>${x.d}</td><td>${x.h} t, ${x.e?esc(empName(x.e)):(x.r==='s'?'svend':'lærling')}${x.km?', '+x.km+' km':''}</td><td>${esc(x.note||'')}</td></tr>`:`<tr><td>${x.d}</td><td>${x.q} ${esc(mat(x.m).unit)} ${esc(mat(x.m).desc)}</td><td></td></tr>`).join('')}</table>`:'<div class="empty">Ingen registreringer endnu.</div>'}</div>`}
+<div class="panel"><h2>Driftslog</h2>${allLog(c).length?`<table><tr><th>Dato</th><th>Registrering</th><th>Note</th></tr>${[...allLog(c)].reverse().map(x=>x.k==='t'?`<tr><td>${x.d}</td><td>${x.h} t, ${x.e?esc(empName(x.e)):(x.r==='s'?'svend':'lærling')}${x.km?', '+x.km+' km':''}</td><td>${esc(x.note||'')}</td></tr>`:`<tr><td>${x.d}</td><td>${x.q} ${esc(mat(x.m).unit)} ${esc(mat(x.m).desc)}</td><td></td></tr>`).join('')}</table>`:'<div class="empty">Ingen registreringer endnu.</div>'}</div>`}
 else if(tab==='plan'){b=planTab(c)}
 else if(tab==='besog'){b=besogTab(c)}
 else if(tab==='info'){b=infoTab(c)}
@@ -606,7 +636,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const cust=id=>(S.customers.find(c=>c.id===id)||{name:'–'}).name;
 const VIEWS={overblik:'Overblik',kunder:'Kunder',sager:'Sager',plan:'Planlægning',medarbejdere:'Medarbejdere',bilag:'Bilag',faktura:'Fakturaer',materialer:'Materialer og satser',oekonomi:'Økonomi',udseende:'Udseende'};
 let cur='overblik';
-function menu(){const G=[['Overblik',['overblik','kunder','sager','plan','medarbejdere']],['Økonomi',['bilag','faktura','oekonomi']],['System',['materialer','udseende']]],co=S.co||{},nm=co.name||'Dit firma',ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'ML';
+function menu(){const G=[['Overblik',['overblik','kunder','sager','plan','medarbejdere']],['Økonomi',['bilag','faktura','oekonomi']],['System',['materialer','udseende','konto']]].map(g=>[g[0],g[1].filter(okView)]).filter(g=>g[1].length),co=S.co||{},nm=co.name||'Dit firma',ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'ML';
 document.getElementById('co').innerHTML=`<span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${co.cvr?'CVR: '+esc(co.cvr):'MesterLog'}</small></div>`;
 document.getElementById('menu').innerHTML=G.map(([t,ks])=>`<div class="sec">${t}</div>`+ks.map(k=>`<button data-v="${k}" title="${VIEWS[k]}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${VIEWS[k]}</span></button>`).join('')).join('')}
 function stats(){
@@ -664,7 +694,7 @@ oekOversigt(){const s=stats(),max=Math.max(1,...STAGES.map((_,i)=>S.cases.filter
  <div class="panel"><h2>Værdi pr. fase</h2><table><tr><th>Fase</th><th>Sager</th><th>Værdi</th><th></th></tr>
  ${STAGES.map((st,i)=>{const cs=S.cases.filter(x=>x.stage===i),v=cs.reduce((t,x)=>t+x.value,0);return `<tr><td>${st}</td><td>${cs.length}</td><td>${kr(v)}</td><td><div class="bar"><i style="width:${v/max*100}%"></i></div></td></tr>`}).join('')}</table></div>`}
 };
-function draw(){applyUI();menu();topbar();bnav();document.getElementById('view').innerHTML=R[cur]();window.scrollTo(0,0)}
+function draw(){applyUI();menu();topbar();bnav();document.getElementById('view').innerHTML=okView(cur)?R[cur]():'<h1>Ingen adgang</h1><p class="sub">Din rolle har ikke adgang til denne side.</p>';window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.v){cur=b.dataset.v;vi=0;oc=null;nc=false;nr=false;draw()}
@@ -678,7 +708,218 @@ document.addEventListener('submit',e=>{
  if(f.id==='fm')S.materials.push({id:S.nextId++,no:d.no,desc:d.desc,unit:d.unit,cost:+d.cost,min:0,sale:+d.sale,supplier:''});
  save();draw()
 });
+
+const ROLE_L={owner:'Ejer',admin:'Administrator',leder:'Leder',svend:'Svend',laerling:'Lærling'};
+function myRole(){return (window.__CO&&window.__CO.role)||'owner'}
+function canFin(){return myRole()==='owner'||myRole()==='admin'}
+function okView(k){return canFin()||['overblik','kunder','sager','plan','materialer','udseende','konto'].includes(k)}
+function dOk(id){return canFin()||!['attn','k_oms','k_maal','k_ud','k_moms','maal','moms'].includes(id)}
+function allLog(c){const te=(window.__TE||[]).filter(r=>r.case_id===c.id).map(r=>({k:'t',d:String(r.work_date).split('-').reverse().join('.'),iso:r.work_date,e:r.staff_id,r:r.role||'s',h:+r.hours,km:+r.km||0,note:r.note||'',te:1}));return c.log.concat(te)}
+VIEWS.konto='Konto';ICON.konto='<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/>';
+const kv={loaded:false,loading:false,invs:[],msg:'',ok:true,pmsg:'',pok:true};
+const tm={loaded:false,loading:false,members:[],invs:[],msg:'',ok:true,code:'',email:'',tmsg:''};
+async function loadInv(){kv.loading=true;try{const r=await window.__sb.rpc('my_invites');kv.invs=r.data||[]}catch(e){}kv.loaded=true;kv.loading=false;if(cur==='konto')redraw()}
+async function loadTeam(){tm.loading=true;try{const a=await window.__sb.rpc('company_members'),b=await window.__sb.rpc('my_employee_invites');tm.members=a.data||[];tm.invs=b.data||[]}catch(e){}tm.loaded=true;tm.loading=false;if(cur==='konto')redraw()}
+const inviteLink=c=>location.origin+'/?kode='+c;
+function inviteText(code,role){return 'Hej\n\nDu er inviteret til MesterLog som '+(ROLE_L[role]||'medarbejder').toLowerCase()+'.\n\nOpret dit login her: '+inviteLink(code)+'\nBrug den e-mailadresse, som du har fået denne besked på.\nInvitationskode: '+code+'\n\nVenlig hilsen'}
+function staffOpts(sel){return '<option value="">Ingen</option>'+S.staff.map(s=>`<option value="${s.id}" ${String(sel)===String(s.id)?'selected':''}>${esc(s.name)}</option>`).join('')}
+function teamPanel(){if(!canFin())return '';if(!tm.loaded&&!tm.loading)loadTeam();const me=window.__CO||{},sn=id=>(S.staff.concat(S.staffArch).find(s=>s.id==id)||{name:'–'}).name;
+const roles=me.role==='owner'?['admin','leder','svend','laerling']:['leder','svend','laerling'];
+return `<div class="panel"><h2>Brugere og roller</h2><p class="sub">Ejer og administrator ser alt. Leder ser og laver tilbud, opgaver og priser. Svend og lærling ser deres opgaver og lægger timer ind.</p>${tm.members.length?`<table><tr><th>E-mail</th><th>Rolle</th><th>Medarbejder</th><th></th></tr>${tm.members.map(m=>`<tr><td>${esc(m.email)}</td><td>${m.role==='owner'?'Ejer':`<select data-mr="${m.user_id}">${['admin','leder','svend','laerling'].filter(r=>r!=='admin'||me.role==='owner'||m.role==='admin').map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${ROLE_L[r]}</option>`).join('')}</select>`}</td><td>${m.role==='owner'?'–':`<select data-ms="${m.user_id}">${staffOpts(m.staff_id)}</select>`}</td><td>${m.role==='owner'||m.user_id===me.uid?'':`<button class="btn ghost" data-msave="${m.user_id}">Gem</button> <button class="btn ghost" data-mdel="${m.user_id}">Fjern</button>`}</td></tr>`).join('')}</table>`:'<div class="empty">Henter brugere…</div>'}${tm.tmsg?`<p class="${tm.ok?'pos':'neg'}">${esc(tm.tmsg)}</p>`:''}</div>
+<div class="panel"><h2>Inviter en medarbejder</h2><p class="sub">Opret først medarbejderen under Medarbejdere. Vælg her, hvem invitationen er til. Svend og lærling skal knyttes til en medarbejder, så timerne bliver registreret på rette person.</p><form class="row" id="fei"><input name="email" type="email" placeholder="Medarbejderens e-mail" required><select name="role" id="eirole">${roles.map(r=>`<option value="${r}">${ROLE_L[r]}</option>`).join('')}</select><select name="staff">${staffOpts('')}</select><button class="btn">Lav invitation</button></form>${tm.msg?`<p class="${tm.ok?'pos':'neg'}">${esc(tm.msg)}</p>`:''}${tm.code?`<div class="panel" style="margin-top:10px"><b>Send denne besked til medarbejderen</b><pre style="white-space:pre-wrap;font:inherit;margin:8px 0">${esc(inviteText(tm.code,tm.role))}</pre><a class="btn" href="mailto:${esc(tm.email)}?subject=${esc(encodeURIComponent('Invitation til MesterLog'))}&amp;body=${esc(encodeURIComponent(inviteText(tm.code,tm.role)))}">Åbn i mailprogram</a> <button class="btn ghost" data-tcopy="1">Kopiér besked</button></div>`:''}${tm.invs.length?`<table style="margin-top:10px"><tr><th>E-mail</th><th>Rolle</th><th>Medarbejder</th><th>Status</th><th>Udløber</th></tr>${tm.invs.map(i=>`<tr><td>${esc(i.email||'')}</td><td>${ROLE_L[i.role]||esc(i.role)}</td><td>${i.staff_id?esc(sn(i.staff_id)):'–'}</td><td>${i.used?'Brugt':new Date(i.expires_at)<new Date()?'Udløbet':'Åben'}</td><td>${fdt(String(i.expires_at).slice(0,10))}</td></tr>`).join('')}</table>`:''}</div>`}
+function kontoView(){const co=window.__CO||{};if(myRole()==='owner'&&!kv.loaded&&!kv.loading)loadInv();
+return `<h1>Konto</h1><p class="sub">Din virksomhed og dit login.</p>
+<div class="panel"><h2>Virksomhed</h2><p><b>${esc(co.name||'')}</b>${co.cvr?' · CVR '+esc(co.cvr):''}<br><span class="sub">Logget ind som ${esc(co.email||'')} (${ROLE_L[co.role]||esc(co.role||'')})</span></p><p><button class="btn ghost" data-logout="1">Log ud</button></p></div>
+${teamPanel()}
+${myRole()==='owner'?`<div class="panel"><h2>Invitér en ny virksomhed</h2><p class="sub">Nye virksomheder kan kun oprettes med en invitationskode. Giv en kode til en kollega i faget. Vi registrerer, hvem der har inviteret hvem, så der kan gives rabat. Du kan have op til 5 åbne invitationer.</p><form class="row" id="finv"><input name="email" type="email" placeholder="Modtagerens e-mail (valgfri)"><button class="btn">Lav invitationskode</button></form>${kv.msg?`<p class="${kv.ok?'pos':'neg'}">${esc(kv.msg)}</p>`:''}${kv.invs.length?`<table><tr><th>Kode</th><th>E-mail</th><th>Status</th><th>Udløber</th></tr>${kv.invs.map(i=>`<tr><td><b>${esc(i.code)}</b></td><td>${esc(i.email||'')}</td><td>${i.used?'Brugt af '+esc(i.company_name||''):new Date(i.expires_at)<new Date()?'Udløbet':'Åben'}</td><td>${fdt(String(i.expires_at).slice(0,10))}</td></tr>`).join('')}</table>`:''}</div>`:''}
+<div class="panel"><h2>Skift adgangskode</h2><form class="row" id="fpw"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>${kv.pmsg?`<p class="${kv.pok?'pos':'neg'}">${esc(kv.pmsg)}</p>`:''}</div>`}
+R.konto=kontoView;
+{const u0=R.udseende;R.udseende=()=>{let h=u0();if(!canFin())h=h.replace(/<div class="panel"><h2>Sikkerhedskopi<\/h2>[\s\S]*?<\/div>\n/,'').replace(/<div class="panel"><h2>Firma i menuen<\/h2>[\s\S]*?<\/form><\/div>/,'');return h}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+if(D.logout)window.__logout();
+else if(D.tcopy){const t=inviteText(tm.code,tm.role);try{navigator.clipboard.writeText(t).then(()=>{tm.tmsg='Beskeden er kopieret.';tm.ok=true;redraw()},()=>{})}catch(x){}}
+else if(D.msave){const uid=D.msave,r=document.querySelector('[data-mr="'+uid+'"]'),st=document.querySelector('[data-ms="'+uid+'"]'),role=r?r.value:'svend',sf=st&&st.value?+st.value:null;
+ if((role==='svend'||role==='laerling')&&!sf){tm.tmsg='Vælg hvilken medarbejder svend og lærling er.';tm.ok=false;redraw();return}
+ window.__sb.rpc('set_member_role',{p_user:uid,p_role:role,p_staff:sf}).then(x=>{tm.tmsg=x.error?x.error.message:'Gemt.';tm.ok=!x.error;tm.loaded=false;redraw()})}
+else if(D.mdel){window.__sb.rpc('remove_member',{p_user:D.mdel}).then(x=>{tm.tmsg=x.error?x.error.message:'Brugeren er fjernet.';tm.ok=!x.error;tm.loaded=false;redraw()})}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='finv'&&f.id!=='fpw'&&f.id!=='fei')return;const d=Object.fromEntries(new FormData(f));
+if(f.id==='finv')window.__sb.rpc('create_invite',{p_email:d.email||null}).then(r=>{kv.msg=r.error?r.error.message:'Ny kode: '+r.data;kv.ok=!r.error;kv.loaded=false;redraw()});
+else if(f.id==='fei'){const sf=d.staff?+d.staff:null;if((d.role==='svend'||d.role==='laerling')&&!sf){tm.msg='Vælg hvilken medarbejder invitationen er til.';tm.ok=false;redraw();return}
+ window.__sb.rpc('create_employee_invite',{p_email:d.email,p_role:d.role,p_staff:sf}).then(r=>{if(r.error){tm.msg=r.error.message;tm.ok=false;tm.code=''}else{tm.msg='';tm.ok=true;tm.code=r.data;tm.role=d.role;tm.email=d.email}tm.loaded=false;redraw()})}
+else window.__sb.auth.updateUser({password:d.pw}).then(r=>{kv.pmsg=r.error?r.error.message:'Adgangskoden er ændret.';kv.pok=!r.error;redraw()})});
 draw();
+</script>
+<div id="auth" hidden><div class="acard"><div class="alogo">Mester<b>Log</b></div>
+<div id="atabs"><button type="button" data-at="in" class="on">Log ind</button><button type="button" data-at="up">Opret login</button></div>
+<form id="ain"><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Adgangskode<input name="pw" type="password" required autocomplete="current-password"></label><button class="abtn">Log ind</button><a href="#" id="forgot">Glemt adgangskode?</a></form>
+<form id="aup" hidden><label>Invitationskode<input name="code" id="acode" required autocomplete="off" placeholder="MESTER-… eller MEDARB-…"></label><div id="afirm" style="display:grid;gap:10px"><label>Virksomhedens navn<input name="company" id="acomp"></label><label>CVR-nummer (8 cifre)<input name="cvr" id="acvr" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label></div><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Adgangskode (mindst 8 tegn)<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label><button class="abtn">Opret login</button><small id="anote">MesterLog er kun åben for inviterede. Koden begynder med MESTER-, hvis du opretter en virksomhed, og med MEDARB-, hvis du er inviteret af din arbejdsgiver. Brug den e-mail, invitationen er sendt til.</small></form>
+<form id="ars" hidden><label>Ny adgangskode (mindst 8 tegn)<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label><button class="abtn">Gem adgangskode</button></form>
+<p id="amsg" role="alert"></p></div></div>
+<div id="sync"></div><div id="banner" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+document.body.classList.add('locked');
+var URL_='https://owtwbojrvkhyrnlhzdwo.supabase.co',KEY_='sb_publishable_dghqjU8lrp1VsobMFrS7kw_x8L7Fi2L';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function msg(t,ok){var m=$('amsg');m.textContent=t||'';m.className=ok?'ok':''}
+function showAuth(){document.body.classList.add('locked');$('auth').hidden=false}
+function adapt(){var c=($('acode').value||'').trim().toUpperCase(),staff=c.indexOf('MEDARB-')===0;$('afirm').style.display=staff?'none':'grid';$('acomp').required=!staff;$('acvr').required=!staff}
+function form(n){['ain','aup','ars'].forEach(function(f){$(f).hidden=f!==n});$('atabs').style.display=n==='ars'?'none':'flex';[].forEach.call(document.querySelectorAll('#atabs button'),function(b){b.classList.toggle('on',(b.dataset.at==='in'&&n==='ain')||(b.dataset.at==='up'&&n==='aup'))});if(n==='aup')adapt();msg('')}
+if(!window.supabase){showAuth();msg('Login-modulet kunne ikke hentes. Tjek din internetforbindelse og prøv igen.');return}
+var sb=window.supabase.createClient(URL_,KEY_,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.__sb=sb;
+var cid=null,uid=null,role=null,ver={},saved={},writable=[],timer=null,inflight=false,dirty=false,latest=null,blocked=false,booted=false,te=[];
+function mapErr(e){var m=(e&&e.message)||'';
+ if(/Invalid login/i.test(m))return 'Forkert e-mail eller adgangskode.';
+ if(/not confirmed/i.test(m))return 'Bekræft din e-mail først. Tjek din indbakke.';
+ if(/already registered|already been registered/i.test(m))return 'Der findes allerede en bruger med den e-mail.';
+ if(/Database error saving new user/i.test(m))return 'Invitationskoden er ugyldig, brugt eller udløbet. Tjek også, at e-mailen er den samme, som invitationen blev sendt til, og at CVR-nummeret har 8 cifre.';
+ if(/password/i.test(m)&&/weak|short|least/i.test(m))return 'Adgangskoden er for svag. Brug mindst 8 tegn.';
+ if(/rate limit|too many/i.test(m))return 'Der er forsøgt for mange gange. Vent lidt og prøv igen.';
+ return m||'Noget gik galt. Prøv igen.'}
+function st(t,c){var e=$('sync');e.textContent=t;e.className=c||'';e.style.display=t?'block':'none'}
+
+/* ---- opdeling af data i sektioner efter rolle ---- */
+var OPS_TOP=['customers','tasks','cars','nextId','carDemo'],PRICES_TOP=['materials','ydelser','rates','rateMap'],FIN_TOP=['invoices','invNo','bilag','fixed','goal','period','co','inbox'];
+var PRICE_CASE=['value','cost','est','ai','ov','dec'],FIN_CASE=['invId','invoice','invM','small','sent'],PAY=['wage','hrs','fer','sh','pen','atp'];
+function split(S){var o={},p={},f={};
+ Object.keys(S).forEach(function(k){if(k==='ui'||k==='dash'||k==='cases'||k==='staff'||k==='staffArch')return;
+  if(FIN_TOP.indexOf(k)>=0)f[k]=S[k];else if(PRICES_TOP.indexOf(k)>=0)p[k]=S[k];else o[k]=S[k]});
+ o.cases=[];p.casePrices={};f.caseFin={};f.staffPay={};
+ (S.cases||[]).forEach(function(c){var oc={},pc={},fc={};Object.keys(c).forEach(function(k){if(PRICE_CASE.indexOf(k)>=0)pc[k]=c[k];else if(FIN_CASE.indexOf(k)>=0)fc[k]=c[k];else oc[k]=c[k]});o.cases.push(oc);p.casePrices[c.id]=pc;f.caseFin[c.id]=fc});
+ ['staff','staffArch'].forEach(function(key){o[key]=(S[key]||[]).map(function(x){var os={};Object.keys(x).forEach(function(k){if(PAY.indexOf(k)>=0){f.staffPay[x.id]=f.staffPay[x.id]||{};f.staffPay[x.id][k]=x[k]}else os[k]=x[k]});return os})});
+ return {ops:o,prices:p,finance:f}}
+function merge(sec){var S={},skip=['cases','casePrices','caseFin','staffPay','staff','staffArch'];
+ ['ops','prices','finance'].forEach(function(n){var d=sec[n];if(!d)return;Object.keys(d).forEach(function(k){if(skip.indexOf(k)<0)S[k]=d[k]})});
+ var pc=(sec.prices&&sec.prices.casePrices)||{},fc=(sec.finance&&sec.finance.caseFin)||{},pay=(sec.finance&&sec.finance.staffPay)||{};
+ S.cases=((sec.ops&&sec.ops.cases)||[]).map(function(c){return Object.assign({},c,pc[c.id]||{},fc[c.id]||{})});
+ ['staff','staffArch'].forEach(function(key){S[key]=((sec.ops&&sec.ops[key])||[]).map(function(x){return Object.assign({},x,pay[x.id]||{})})});
+ return S}
+window.__split=split;window.__merge=merge;
+function blank(name,cvr){return {customers:[],cases:[],materials:[],nextId:20,bilag:[],inbox:[],staff:[],staffArch:[],tasks:[],cars:[],fixed:[],ydelser:[],rateMap:{s:0,l:0,k:0},carDemo:1,invoices:[],invNo:1001,goal:0,period:'kvartal',co:{name:name||'',cvr:cvr||'',addr:'',bank:'',terms:14}}}
+function prefsKey(){return 'mlprefs-'+uid}
+function savePrefs(S){try{localStorage.setItem(prefsKey(),JSON.stringify({ui:S.ui,dash:S.dash}))}catch(e){}}
+
+/* ---- gem ---- */
+async function push(){
+ if(inflight||blocked||!dirty)return;inflight=true;dirty=false;
+ var parts=split(latest),jobs=[];
+ writable.forEach(function(n){var js=JSON.stringify(parts[n]);if(js!==saved[n])jobs.push([n,parts[n],js])});
+ try{
+  for(var i=0;i<jobs.length;i++){var j=jobs[i];
+   var r=await sb.from('company_sections').update({data:j[1]}).eq('company_id',cid).eq('section',j[0]).eq('version',ver[j[0]]).select('version');
+   if(r.error)throw r.error;
+   if(!r.data||!r.data.length){blocked=true;conflict();break}
+   ver[j[0]]=r.data[0].version;saved[j[0]]=j[2]}
+  if(!blocked){st('Gemt','ok');setTimeout(function(){if(!dirty&&!inflight)st('')},1500)}
+ }catch(e){dirty=true;st('Ikke gemt. Prøver igen','bad');setTimeout(push,5000)}
+ inflight=false;if(dirty&&!blocked)timer=setTimeout(push,400)}
+window.__cloudSave=function(S){latest=S;savePrefs(S);dirty=true;st('Gemmer…','');clearTimeout(timer);timer=setTimeout(push,700)};
+window.__cloudReplace=async function(obj){try{var parts=split(obj);for(var i=0;i<writable.length;i++){var n=writable[i],r=await sb.from('company_sections').update({data:parts[n]}).eq('company_id',cid).eq('section',n).select('version');if(r.error||!r.data||!r.data.length)return false;ver[n]=r.data[0].version;saved[n]=JSON.stringify(parts[n])}dirty=false;return true}catch(e){return false}};
+window.__fput=async function(id,blob){try{var r=await sb.storage.from('mesterlog-files').upload(cid+'/'+id,blob,{upsert:true,contentType:blob.type||'application/octet-stream'});return !r.error}catch(e){return false}};
+window.__fget=async function(id){try{var r=await sb.storage.from('mesterlog-files').download(cid+'/'+id);return r.error?null:r.data}catch(e){return null}};
+window.__logout=function(){sb.auth.signOut().then(function(){location.reload()})};
+function conflict(){var b=$('banner');b.hidden=false;b.innerHTML='En anden har ændret data, mens du arbejdede. <button id="bnew">Hent nyeste (mine seneste ændringer går tabt)</button> <button id="bmine">Overskriv med mine</button>';
+ $('bnew').onclick=function(){location.reload()};
+ $('bmine').onclick=async function(){var r=await sb.from('company_sections').select('section,version').eq('company_id',cid);if(r.data){r.data.forEach(function(x){ver[x.section]=x.version});blocked=false;dirty=true;b.hidden=true;saved={};push()}}}
+async function loadTE(){var r=await sb.from('time_entries').select('id,case_id,staff_id,role,work_date,hours,km,note,created_at').eq('company_id',cid).order('work_date',{ascending:false}).limit(3000);if(!r.error&&r.data){var changed=r.data.length!==te.length||(r.data[0]&&te[0]&&r.data[0].id!==te[0].id);te=r.data;window.__TE=te;return changed}return false}
+async function poll(){if(dirty||inflight||blocked)return;try{
+ var r=await sb.from('company_sections').select('section,version').eq('company_id',cid);
+ if(r.data&&r.data.some(function(x){return ver[x.section]!=null&&x.version>ver[x.section]})){var b=$('banner');b.hidden=false;b.innerHTML='Data er ændret af en anden. <button id="bref">Opdatér</button>';$('bref').onclick=function(){location.reload()}}
+ if(await loadTE()){var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&window.redraw)window.redraw()}}catch(e){}}
+window.addEventListener('beforeunload',function(e){if(dirty||inflight){e.preventDefault();e.returnValue=''}});
+
+/* ---- medarbejderflade (svend og lærling) ---- */
+async function bootWorker(mem,secs,u){
+ var ops=((secs.find(function(x){return x.section==='ops'})||{}).data)||{};
+ var staffId=mem.staff_id,staff=(ops.staff||[]).find(function(x){return x.id==staffId})||{name:u.email},cases=ops.cases||[],custs=ops.customers||[],tasks=ops.tasks||[];
+ var tab='opg',entries=[],note='',nok=true,el=document.createElement('div');el.id='wk';
+ document.documentElement.dataset.style='portal';$('auth').hidden=true;document.body.classList.remove('locked');document.body.appendChild(el);
+ function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+ function pd(s){return new Date(s+'T12:00:00')}
+ function span(t){var r=[],d=pd(t.date),n=t.n||1,g=0;while(r.length<n&&g<400){if(d.getDay()!==0&&d.getDay()!==6)r.push(iso(d));d.setDate(d.getDate()+1);g++}return r}
+ function dlab(s){var d=pd(s),t=new Date();t.setHours(12,0,0,0);var df=Math.round((d-t)/864e5);return df===0?'I dag':df===1?'I morgen':d.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})}
+ function ctitle(id){var c=cases.find(function(x){return x.id==id});return c?c.title:'–'}
+ async function load(){var r=await sb.from('time_entries').select('id,case_id,work_date,hours,km,note,created_at').order('work_date',{ascending:false}).order('created_at',{ascending:false}).limit(60);entries=r.data||[]}
+ function render(){
+  var T=iso(new Date()),roleTxt=role==='laerling'?'Lærling':'Svend';
+  var mine=tasks.filter(function(t){return t.emp==staffId&&t.date}).map(function(t){var sp=span(t);return {t:t,sp:sp}}).filter(function(x){return x.sp[x.sp.length-1]>=T}).sort(function(a,b){return a.sp[0]<b.sp[0]?-1:1});
+  var h='<header><div><b>'+esc(window.__CO.name)+'</b><div class="sub" style="margin:0">'+esc(staff.name)+' · '+roleTxt+'</div></div><button class="btn ghost" data-wl="1">Log ud</button></header>';
+  h+='<div class="wtabs">'+[['opg','Mine opgaver'],['tid','Timer'],['kto','Konto']].map(function(x){return '<button class="btn'+(tab===x[0]?'':' ghost')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(!staffId)h+='<div class="wcard neg">Din bruger er ikke koblet til en medarbejder. Bed din leder om at koble den, så du kan se opgaver og lægge timer ind.</div>';
+  if(tab==='opg'){
+   if(!mine.length)h+='<div class="wcard sub">Du har ingen kommende opgaver lige nu.</div>';
+   var last='';mine.forEach(function(x){var t=x.t,c=cases.find(function(z){return z.id==t.cid})||{},cu=custs.find(function(z){return z.id==c.cid})||{},first=x.sp[0]<T?T:x.sp[0],lab=dlab(first);
+    if(lab!==last){h+='<div class="wd">'+esc(lab)+'</div>';last=lab}
+    var addr=[c.addr,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    h+='<div class="wcard"><h3>'+(t.time?esc(t.time)+' ':'')+esc(t.t)+'</h3><div class="sub" style="margin:0 0 6px">'+esc(c.title||'')+(cu.name?' · '+esc(cu.name):'')+((t.n||1)>1?' · '+t.n+' dage ('+x.sp[0].split('-').reverse().join('-')+' til '+x.sp[x.sp.length-1].split('-').reverse().join('-')+')':'')+'</div>'
+     +(addr?'<div><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr)+'" target="_blank" rel="noopener">'+esc(addr)+'</a></div>':'')
+     +((c.contact||c.phone)?'<div>På stedet: '+esc(c.contact||'')+(c.phone?' <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a>':'')+'</div>':'')
+     +(c.desc?'<p style="margin:8px 0 0">'+esc(c.desc)+'</p>':'')+'</div>'});
+  }
+  if(tab==='tid'){
+   var open=cases.filter(function(c){return c.stage<7}),def=mine.length?mine[0].t.cid:(open[0]&&open[0].id);
+   h+='<div class="wcard"><h3>Læg timer ind</h3><form id="wf" class="fgrid"><label class="wide">Sag<select name="case">'+open.map(function(c){return '<option value="'+c.id+'"'+(c.id==def?' selected':'')+'>'+esc(c.title)+'</option>'}).join('')+'</select></label><label>Dato<input name="date" type="date" value="'+T+'" required></label><label>Timer<input name="hours" type="number" step="0.25" min="0.25" max="24" required></label><label>Km kørsel<input name="km" type="number" min="0" step="1" value="0"></label><label class="wide">Hvad har du lavet?<input name="note" maxlength="500"></label><div class="wide"><button class="btn">Gem timer</button></div></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>';
+   var now=new Date(),w0=new Date(now);w0.setDate(now.getDate()-((now.getDay()+6)%7));var w0s=iso(w0),wk=entries.filter(function(e){return e.work_date>=w0s}).reduce(function(t,e){return t+ +e.hours},0);
+   h+='<div class="wcard"><h3>Mine timer</h3><p class="sub" style="margin:0 0 8px">Denne uge: <b>'+(Math.round(wk*100)/100).toLocaleString('da-DK')+' t</b></p>'+(entries.length?'<table><tr><th>Dato</th><th>Sag</th><th class="num">Timer</th><th></th></tr>'+entries.map(function(e){var rec=new Date(e.created_at)>new Date(Date.now()-2*864e5);return '<tr><td>'+e.work_date.split('-').reverse().join('-')+'</td><td>'+esc(ctitle(e.case_id))+(e.note?'<br><small style="color:var(--muted)">'+esc(e.note)+'</small>':'')+'</td><td class="num">'+(+e.hours).toLocaleString('da-DK')+'</td><td>'+(rec?'<button class="btn ghost" data-wd="'+e.id+'">Fortryd</button>':'')+'</td></tr>'}).join('')+'</table>':'<div class="empty">Du har ikke lagt timer ind endnu.</div>')+'<p class="sub">Du kan fortryde timer i to døgn. Derefter kontakter du din leder.</p></div>';
+  }
+  if(tab==='kto'){h+='<div class="wcard"><h3>Skift adgangskode</h3><form id="wp" class="row"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>'}
+  el.innerHTML=h}
+ el.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;var D=b.dataset;
+  if(D.wl){window.__logout();return}
+  if(D.wt){tab=D.wt;note='';render();return}
+  if(D.wd){var r=await sb.from('time_entries').delete().eq('id',D.wd);note=r.error?'Kunne ikke fortryde.':'Timerne er fjernet.';nok=!r.error;await load();render()}});
+ el.addEventListener('submit',async function(e){e.preventDefault();var f=e.target,d=new FormData(f);
+  if(f.id==='wf'){var hrs=parseFloat(d.get('hours'));if(!(hrs>0&&hrs<=24)){note='Timer skal være mellem 0 og 24.';nok=false;render();return}
+   var r=await sb.from('time_entries').insert({company_id:cid,case_id:+d.get('case'),work_date:d.get('date'),hours:hrs,km:+d.get('km')||0,note:(d.get('note')||'').trim()||null});
+   if(r.error){note='Timerne kunne ikke gemmes: '+r.error.message;nok=false}else{note='Timerne er gemt.';nok=true}
+   await load();render()}
+  if(f.id==='wp'){var r2=await sb.auth.updateUser({password:d.get('pw')});note=r2.error?mapErr(r2.error):'Adgangskoden er ændret.';nok=!r2.error;render()}});
+ await load();render();
+ setInterval(async function(){var r=await sb.from('company_sections').select('data').eq('company_id',cid).eq('section','ops').single();if(r.data){ops=r.data.data||{};staff=(ops.staff||[]).find(function(x){return x.id==staffId})||staff;cases=ops.cases||[];custs=ops.customers||[];tasks=ops.tasks||[];var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}},60000)}
+
+/* ---- start ---- */
+async function boot(){
+ if(booted)return;booted=true;
+ var m=await sb.from('memberships').select('company_id,role,staff_id,companies(name,cvr)').eq('user_id',(await sb.auth.getUser()).data.user.id).limit(1);
+ if(m.error||!m.data||!m.data.length){booted=false;showAuth();form('ain');msg(m.error?mapErr(m.error):'Din bruger er ikke knyttet til en virksomhed. Kontakt din arbejdsgiver.');await sb.auth.signOut();return}
+ var mem=m.data[0],u=(await sb.auth.getUser()).data.user;cid=mem.company_id;role=mem.role;uid=u.id;
+ var c=await sb.from('company_sections').select('section,data,version').eq('company_id',cid);
+ if(c.error||!c.data){booted=false;showAuth();form('ain');msg('Dine data kunne ikke hentes. Prøv igen.');return}
+ window.__CO={id:cid,name:mem.companies.name,cvr:mem.companies.cvr,role:role,email:u.email,uid:uid,staff_id:mem.staff_id};
+ try{history.replaceState(null,'',location.pathname)}catch(e){}
+ if(role==='svend'||role==='laerling'){await bootWorker(mem,c.data,u);return}
+ var sec={},has=false;c.data.forEach(function(x){sec[x.section]=x.data||{};ver[x.section]=x.version;if(Object.keys(x.data||{}).length)has=true});
+ writable=role==='leder'?['ops','prices'].filter(function(n){return sec[n]}):['ops','prices','finance'].filter(function(n){return sec[n]});
+ var S0=has?merge(sec):blank(mem.companies.name,mem.companies.cvr);
+ ['bilag','invoices','fixed','inbox'].forEach(function(k){if(!S0[k])S0[k]=[]});if(S0.invNo==null)S0.invNo=1001;if(S0.goal==null)S0.goal=0;if(!S0.period)S0.period='kvartal';
+ if(!S0.co)S0.co={name:mem.companies.name,cvr:mem.companies.cvr||'',addr:'',bank:'',terms:14};
+ if(!S0.co.name)S0.co.name=mem.companies.name;
+ try{var pr=JSON.parse(localStorage.getItem(prefsKey())||'null');if(pr){if(pr.ui)S0.ui=pr.ui;if(pr.dash)S0.dash=pr.dash}}catch(e){}
+ saved={};if(has){var p0=split(S0);writable.forEach(function(n){saved[n]=JSON.stringify(p0[n])})}
+ window.__INIT__=S0;
+ await loadTE();
+ $('auth').hidden=true;document.body.classList.remove('locked');
+ var sc=document.createElement('script');sc.textContent=$('appsrc').textContent;document.body.appendChild(sc);
+
+ if(!has)window.__cloudSave(S);
+ setInterval(poll,30000)}
+
+/* ---- loginskærm ---- */
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#atabs button');if(t)form(t.dataset.at==='up'?'aup':'ain');if(e.target.id==='forgot'){e.preventDefault();var em=$('ain').elements.email.value.trim();if(!em){msg('Skriv din e-mail først.');return}sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin}).then(function(r){if(r.error)msg(mapErr(r.error));else msg('Hvis e-mailen findes, har vi sendt et link til at vælge en ny adgangskode.',true)})}});
+$('acode').addEventListener('input',adapt);
+$('ain').addEventListener('submit',async function(e){e.preventDefault();msg('Logger ind…',true);var f=e.target,r=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});if(r.error)msg(mapErr(r.error));else boot()});
+$('aup').addEventListener('submit',async function(e){e.preventDefault();msg('Opretter…',true);var f=e.target,code=f.elements.code.value.trim(),staff=code.toUpperCase().indexOf('MEDARB-')===0,data={invite_code:code};
+ if(!staff){var cvr=f.elements.cvr.value.replace(/\s/g,'');if(!/^[0-9]{8}$/.test(cvr)){msg('CVR-nummeret skal være 8 cifre.');return}data.company_name=f.elements.company.value.trim();data.cvr=cvr}
+ var r=await sb.auth.signUp({email:f.elements.email.value.trim(),password:f.elements.pw.value,options:{emailRedirectTo:location.origin,data:data}});
+ if(r.error)msg(mapErr(r.error));else if(r.data&&r.data.session)boot();else msg('Næsten færdig. Vi har sendt en e-mail. Bekræft den, og log derefter ind.',true)});
+$('ars').addEventListener('submit',async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:e.target.elements.pw.value});if(r.error)msg(mapErr(r.error));else{history.replaceState(null,'',location.pathname);boot()}});
+var recovery=/type=recovery/.test(location.hash),kode=(new URLSearchParams(location.search).get('kode')||'').trim();
+sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'&&!booted){showAuth();form('ars')}});
+sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(recovery){showAuth();form('ars')}else if(s)boot();else{showAuth();if(kode){form('aup');$('acode').value=kode;adapt()}else form('ain')}});
+})();
 </script>
 </body>
 </html>
