@@ -4,6 +4,19 @@ Digital drift og projektstyring til håndværksvirksomheder.
 
 Siden er én fil: `index.html`. Der er ingen byggetrin.
 
+## Filer
+- `index.html`: selve appen
+- `manifest.webmanifest`, `sw.js` og mappen `icons/`: gør, at MesterLog kan installeres som app på mobil og tablet
+- `vercel.json`: indstillinger til Vercel
+
+Læg alle filer og mappen `icons` i repositoryet. Filerne skal ligge øverst, ikke inde i en undermappe.
+
+## Installér som app
+- iPhone og iPad: åbn mesterlog.dk i Safari, tryk på Del og vælg Føj til hjemmeskærm.
+- Android: åbn mesterlog.dk i Chrome og vælg Installér app. Under Konto er der også en knap.
+- Computer: installér fra ikonet i adresselinjen i Chrome eller Edge.
+- Appen kræver internet, fordi data ligger i skyen.
+
 ## Opdater siden
 1. Erstat `index.html` i GitHub-repositoryet med den nye fil.
 2. Vercel udgiver automatisk den nye version.

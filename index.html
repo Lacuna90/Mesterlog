@@ -6,6 +6,13 @@
 <title>MesterLog</title>
 <meta name="description" content="MesterLog: digital drift og projektstyring til håndværksvirksomheder">
 <meta name="theme-color" content="#2f5fd0">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MesterLog">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%A8%3C/text%3E%3C/svg%3E">
 <style id="authcss">
 body.locked .app{display:none}
@@ -732,7 +739,7 @@ async function sendInv(code,email){tm.sent='sending';tm.msg='Sender invitationen
 function kontoView(){const co=window.__CO||{};if(myRole()==='owner'&&!kv.loaded&&!kv.loading)loadInv();
 return `<h1>Konto</h1><p class="sub">Din virksomhed og dit login.</p>
 <div class="panel"><h2>Virksomhed</h2><p><b>${esc(co.name||'')}</b>${co.cvr?' · CVR '+esc(co.cvr):''}<br><span class="sub">Logget ind som ${esc(co.email||'')} (${ROLE_L[co.role]||esc(co.role||'')})</span></p><p><button class="btn ghost" data-logout="1">Log ud</button></p></div>
-${teamPanel()}
+${installPanel()}${teamPanel()}
 ${myRole()==='owner'?`<div class="panel"><h2>Invitér en ny virksomhed</h2><p class="sub">Nye virksomheder kan kun oprettes med en invitationskode. Giv en kode til en kollega i faget. Vi registrerer, hvem der har inviteret hvem, så der kan gives rabat. Du kan have op til 5 åbne invitationer.</p><form class="row" id="finv"><input name="email" type="email" placeholder="Modtagerens e-mail (valgfri)"><button class="btn">Lav invitationskode</button></form>${kv.msg?`<p class="${kv.ok?'pos':'neg'}">${esc(kv.msg)}</p>`:''}${kv.invs.length?`<table><tr><th>Kode</th><th>E-mail</th><th>Status</th><th>Udløber</th></tr>${kv.invs.map(i=>`<tr><td><b>${esc(i.code)}</b></td><td>${esc(i.email||'')}</td><td>${i.used?'Brugt af '+esc(i.company_name||''):new Date(i.expires_at)<new Date()?'Udløbet':'Åben'}</td><td>${fdt(String(i.expires_at).slice(0,10))}</td></tr>`).join('')}</table>`:''}</div>`:''}
 <div class="panel"><h2>Skift adgangskode</h2><form class="row" id="fpw"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>${kv.pmsg?`<p class="${kv.pok?'pos':'neg'}">${esc(kv.pmsg)}</p>`:''}</div>`}
 
@@ -764,6 +771,13 @@ if(D.fsave){const id=D.fsave,st=document.querySelector('[data-fst="'+id+'"]'),rp
 document.addEventListener('change',e=>{if(e.target.id==='fbf'){fb.filter=e.target.value;redraw()}});
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='ffb')return;const d=Object.fromEntries(new FormData(f));fb.kind=d.kind;fb.page=d.page||'';fb.sending=true;redraw();
 window.__sb.from('feedback').insert({company_id:window.__CO.id,kind:d.kind,message:d.message,page:d.page||null}).then(r=>{fb.sending=false;if(r.error){fb.msg=r.error.message;fb.ok=false}else{fb.msg='Tak! Din besked er sendt.';fb.ok=true;fb.loaded=false}redraw()})});
+function installPanel(){const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let b;if(sa)b='<p class="pos">MesterLog kører som app på denne enhed.</p>';
+else if(window.__ip)b='<p class="sub">Få MesterLog på hjemmeskærmen, så den åbner som en almindelig app.</p><button class="btn" data-install="1">Installér app</button>';
+else if(ios)b='<p>På iPhone og iPad: åbn mesterlog.dk i <b>Safari</b>, tryk på <b>Del</b>-knappen og vælg <b>Føj til hjemmeskærm</b>.</p>';
+else b='<p>På Android: åbn menuen i Chrome og vælg <b>Installér app</b> eller <b>Føj til startskærm</b>. På en computer kan du installere fra ikonet i adresselinjen.</p>';
+return `<div class="panel"><h2>Installér som app</h2>${b}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.install&&window.__ip){window.__ip.prompt();window.__ip.userChoice.then(()=>{window.__ip=null;redraw()},()=>{})}});
 R.konto=kontoView;
 {const u0=R.udseende;R.udseende=()=>{let h=u0();if(!canFin())h=h.replace(/<div class="panel"><h2>Sikkerhedskopi<\/h2>[\s\S]*?<\/div>\n/,'').replace(/<div class="panel"><h2>Firma i menuen<\/h2>[\s\S]*?<\/form><\/div>/,'');return h}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
@@ -792,6 +806,8 @@ draw();
 <script>
 (function(){
 document.body.classList.add('locked');
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ip=e;try{if(typeof cur!=='undefined'&&cur==='konto')redraw()}catch(x){}});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});
 var URL_='https://owtwbojrvkhyrnlhzdwo.supabase.co',KEY_='sb_publishable_dghqjU8lrp1VsobMFrS7kw_x8L7Fi2L';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -898,10 +914,11 @@ async function bootWorker(mem,secs,u){
    h+='<div class="wcard"><h3>Mine timer</h3><p class="sub" style="margin:0 0 8px">Denne uge: <b>'+(Math.round(wk*100)/100).toLocaleString('da-DK')+' t</b></p>'+(entries.length?'<table><tr><th>Dato</th><th>Sag</th><th class="num">Timer</th><th></th></tr>'+entries.map(function(e){var rec=new Date(e.created_at)>new Date(Date.now()-2*864e5);return '<tr><td>'+e.work_date.split('-').reverse().join('-')+'</td><td>'+esc(ctitle(e.case_id))+(e.note?'<br><small style="color:var(--muted)">'+esc(e.note)+'</small>':'')+'</td><td class="num">'+(+e.hours).toLocaleString('da-DK')+'</td><td>'+(rec?'<button class="btn ghost" data-wd="'+e.id+'">Fortryd</button>':'')+'</td></tr>'}).join('')+'</table>':'<div class="empty">Du har ikke lagt timer ind endnu.</div>')+'<p class="sub">Du kan fortryde timer i to døgn. Derefter kontakter du din leder.</p></div>';
   }
   if(tab==='fb'){h+='<div class="wcard"><h3>Send feedback</h3><p class="sub" style="margin:0 0 8px">Har du en idé, har du fundet en fejl, eller vil du sige, hvad der virker?</p><form id="wfb" class="fgrid"><label>Hvad er det?<select name="kind"><option value="ide">Idé</option><option value="fejl">Fejl</option><option value="ros">Ros</option><option value="andet">Andet</option></select></label><label class="wide">Skriv her<textarea name="message" rows="4" maxlength="4000" required></textarea></label><div class="wide"><button class="btn">Send</button></div></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>'+(fbl.length?'<div class="wcard"><h3>Dine henvendelser</h3>'+fbl.map(function(x){return '<p style="margin:6px 0"><b>'+({ide:'Idé',fejl:'Fejl',ros:'Ros',andet:'Andet'}[x.kind]||'')+'</b> · '+({ny:'Ny',set:'Set',planlagt:'Planlagt',lost:'Løst',afvist:'Ikke planlagt'}[x.status]||'')+'<br>'+esc(x.message)+(x.reply?'<br><small style="color:var(--accent)">Svar: '+esc(x.reply)+'</small>':'')+'</p>'}).join('')+'</div>':'')}
-  if(tab==='kto'){h+='<div class="wcard"><h3>Skift adgangskode</h3><form id="wp" class="row"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>'}
+  if(tab==='kto'){h+=installHint();h+='<div class="wcard"><h3>Skift adgangskode</h3><form id="wp" class="row"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>'}
   el.innerHTML=h}
  el.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;var D=b.dataset;
   if(D.wl){window.__logout();return}
+  if(D.wi&&window.__ip){window.__ip.prompt();return}
   if(D.wt){tab=D.wt;note='';if(tab==='fb'){var fr=await sb.from('feedback').select('id,kind,message,status,reply,created_at').order('created_at',{ascending:false}).limit(20);fbl=fr.data||[]}render();return}
   if(D.wd){var r=await sb.from('time_entries').delete().eq('id',D.wd);note=r.error?'Kunne ikke fortryde.':'Timerne er fjernet.';nok=!r.error;await load();render()}});
  el.addEventListener('submit',async function(e){e.preventDefault();var f=e.target,d=new FormData(f);
@@ -914,6 +931,9 @@ async function bootWorker(mem,secs,u){
  await load();render();
  setInterval(async function(){var r=await sb.from('company_sections').select('data').eq('company_id',cid).eq('section','ops').single();if(r.data){ops=r.data.data||{};staff=(ops.staff||[]).find(function(x){return x.id==staffId})||staff;cases=ops.cases||[];custs=ops.customers||[];tasks=ops.tasks||[];var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}},60000)}
 
+function installHint(){var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(sa)return '';var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var t=window.__ip?'<button class="btn" data-wi="1">Installér app</button>':ios?'<p style="margin:0">Åbn mesterlog.dk i Safari, tryk på <b>Del</b> og vælg <b>Føj til hjemmeskærm</b>.</p>':'<p style="margin:0">Åbn menuen i Chrome og vælg <b>Installér app</b> eller <b>Føj til startskærm</b>.</p>';
+ return '<div class="wcard"><h3>Installér som app</h3>'+t+'</div>'}
 /* ---- start ---- */
 async function boot(){
  if(booted)return;booted=true;
