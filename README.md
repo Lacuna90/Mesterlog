@@ -25,6 +25,10 @@ Siden er én fil: `index.html`. Der er ingen byggetrin.
 - Det kræver, at secret `RESEND_API_KEY` er sat i Supabase (Edge Functions, Secrets) og at mesterlog.dk er verificeret i Resend. Uden det viser siden en besked, som du kan sende selv.
 - Valgfrie secrets: `MAIL_FROM` (fx `MesterLog <noreply@mesterlog.dk>`) og `SITE_URL`.
 
+## Feedback og Hvad er nyt
+- Alle roller kan sende idéer, fejl og ros under Feedback og idéer (svend og lærling under Konto). Administratoren ser alle henvendelser, sætter status og skriver svar.
+- Hvad er nyt er en fast liste i filen (`CHANGELOG`). Tilføj en ny post øverst, når der er noget nyt. Brugerne får en prik ved menupunktet, indtil de har set den.
+
 ## Bemærk
 - AI-funktionerne (kvitteringsaflæsning og overslag med AI) er slået fra her. De kræver en server med en API-nøgle.
 - To brugere, der gemmer samtidig, kan overskrive hinanden. Siden viser en besked, hvis det sker.
