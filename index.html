@@ -32,6 +32,7 @@ body.locked .app{display:none}
 #wk .wtabs{display:flex;gap:6px;margin-bottom:14px}#wk .wtabs .btn{flex:1}
 #wk .wcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 #wk .wcard h3{margin:0 0 4px;font:600 16px Inter,sans-serif}
+i.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:6px;flex:none}
 #wk .wd{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
 #wk a{color:var(--accent)}
 @media (prefers-color-scheme:dark){#auth{background:#0f1620;color:#e6edf3}.acard{background:#18212c;border-color:#263241}.acard input{background:#0f1620;color:#e6edf3;border-color:#263241}#atabs button{background:#18212c;border-color:#263241;color:#c3ced9}#banner{background:#18212c;color:#e6edf3;border-color:#263241}#banner button{background:#0f1620;color:#e6edf3;border-color:#263241}}
@@ -322,7 +323,7 @@ const ICON={overblik:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||''}</svg>`;
 function applyUI(){const r=document.documentElement,u=S.ui;r.dataset.style=u.style;if(u.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=u.theme;
 if(u.accent){const h=u.accent.replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;r.style.setProperty('--accent',u.accent);r.style.setProperty('--accentink',L>.62?'#1d2a33':'#fff')}else{r.style.removeProperty('--accent');r.style.removeProperty('--accentink')}}
-function topbar(){const t=document.getElementById('top');if(!t)return;t.innerHTML=`<span>${esc((S.co&&S.co.name)||'Dit firma')} / <b>${VIEWS[cur]}</b></span><button class="iconbtn" data-dark="1" aria-label="Skift mellem lys og mørk"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>`}
+function topbar(){const t=document.getElementById('top');if(!t)return;t.innerHTML=`<span>${esc((S.co&&S.co.name)||'Dit firma')} / <b>${VIEWS[cur]}</b></span><button class="iconbtn" data-fbtop="1" style="font:500 13px Inter,sans-serif;padding:6px 10px">Feedback</button><button class="iconbtn" data-dark="1" aria-label="Skift mellem lys og mørk"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>`}
 function hdr(){const d=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return S.ui.style==='portal'?`<p class="sub" style="margin:0 0 4px">${esc(d.charAt(0).toUpperCase()+d.slice(1))}</p><h1>Velkommen til ${esc((S.co&&S.co.name)||'MesterLog')}</h1><p class="sub">Her er overblik over din virksomhed.</p>`:`<h1>Overblik</h1><p class="sub">Hele virksomheden på én side.</p>`}
 function attn(){const T=iso(new Date()),vis=S.tasks.filter(t=>t.t==='Kundebesøg'&&t.date>=T&&t.date<=iso(addD(new Date(),7))).length,ov=S.invoices.filter(i=>invSt(i)==='forfalden').length,ready=S.cases.filter(c=>c.price!=='intern'&&(c.stage===5||c.stage===6)&&!c.invId&&!c.invoice).length,kl=S.invoices.filter(i=>i.status==='kladde').length;
 const it=[[vis,'kundebesøg de næste 7 dage','plan'],[S.inbox.length,'bilag venter på registrering','bilag'],[ready,'færdige opgaver klar til fakturering','faktura'],[ov,'forfaldne fakturaer','faktura'],[kl,'fakturakladder','faktura']].filter(x=>x[0]>0);
@@ -364,8 +365,8 @@ else return;save();redraw()});
 document.addEventListener('dragstart',e=>{const w=e.target.closest&&e.target.closest('.wg[draggable]');if(w&&!e.target.closest('input,select,textarea')){e.dataTransfer.setData('text/plain','wg:'+w.dataset.id);e.dataTransfer.effectAllowed='move'}});
 document.addEventListener('dragover',e=>{if(cur!=='overblik')return;document.querySelectorAll('.wg.dov').forEach(x=>x.classList.remove('dov'));const w=e.target.closest&&e.target.closest('.wg');if(w)w.classList.add('dov')});
 document.addEventListener('drop',e=>{if(cur!=='overblik'||!e.dataTransfer)return;const v=e.dataTransfer.getData('text/plain');if(!v.startsWith('wg:'))return;const from=v.slice(3),w=e.target.closest('.wg');if(!w||w.dataset.id===from)return;const o=dashState().order,fi=o.indexOf(from),ti=o.indexOf(w.dataset.id);o.splice(fi,1);const t2=o.indexOf(w.dataset.id);o.splice(fi<ti?t2+1:t2,0,from);save();redraw()});
-function bnav(){const main=['overblik','sager','plan','bilag'].filter(okView),rest=['kunder','medarbejdere','faktura','oekonomi','materialer','udseende','konto'].filter(okView);
-document.getElementById('bnav').innerHTML=main.map(k=>`<button data-v="${k}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${k==='plan'?'Kalender':VIEWS[k]}</span></button>`).join('')+`<button data-more="1" ${rest.includes(cur)?'aria-current="page"':''}><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mere</span></button>`;
+function bnav(){const main=['overblik','sager','plan','bilag'].filter(okView),rest=['kunder','medarbejdere','faktura','oekonomi','materialer','udseende','nyt','feedback','konto'].filter(okView);
+document.getElementById('bnav').innerHTML=main.map(k=>`<button data-v="${k}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${k==='plan'?'Kalender':VIEWS[k]}</span></button>`).join('')+`<button data-more="1" ${rest.includes(cur)?'aria-current="page"':''}><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mere</span>${nytNew()?'<i class="dot"></i>':''}</button>`;
 const m=document.getElementById('more');m.hidden=true;m.innerHTML=rest.map(k=>`<button data-v="${k}">${svg(k)}<span>${VIEWS[k]}</span></button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.more){const m=document.getElementById('more');m.hidden=!m.hidden}});
 S.staffArch=S.staffArch||[];
@@ -636,9 +637,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const cust=id=>(S.customers.find(c=>c.id===id)||{name:'–'}).name;
 const VIEWS={overblik:'Overblik',kunder:'Kunder',sager:'Sager',plan:'Planlægning',medarbejdere:'Medarbejdere',bilag:'Bilag',faktura:'Fakturaer',materialer:'Materialer og satser',oekonomi:'Økonomi',udseende:'Udseende'};
 let cur='overblik';
-function menu(){const G=[['Overblik',['overblik','kunder','sager','plan','medarbejdere']],['Økonomi',['bilag','faktura','oekonomi']],['System',['materialer','udseende','konto']]].map(g=>[g[0],g[1].filter(okView)]).filter(g=>g[1].length),co=S.co||{},nm=co.name||'Dit firma',ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'ML';
+function menu(){const G=[['Overblik',['overblik','kunder','sager','plan','medarbejdere']],['Økonomi',['bilag','faktura','oekonomi']],['System',['materialer','udseende','nyt','feedback','konto']]].map(g=>[g[0],g[1].filter(okView)]).filter(g=>g[1].length),co=S.co||{},nm=co.name||'Dit firma',ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'ML';
 document.getElementById('co').innerHTML=`<span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${co.cvr?'CVR: '+esc(co.cvr):'MesterLog'}</small></div>`;
-document.getElementById('menu').innerHTML=G.map(([t,ks])=>`<div class="sec">${t}</div>`+ks.map(k=>`<button data-v="${k}" title="${VIEWS[k]}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${VIEWS[k]}</span></button>`).join('')).join('')}
+document.getElementById('menu').innerHTML=G.map(([t,ks])=>`<div class="sec">${t}</div>`+ks.map(k=>`<button data-v="${k}" title="${VIEWS[k]}" ${k===cur?'aria-current="page"':''}>${svg(k)}<span>${VIEWS[k]}</span>${k==='nyt'&&nytNew()?'<i class="dot"></i>':''}</button>`).join('')).join('')}
 function stats(){
  const c=S.cases,sum=a=>a.reduce((t,x)=>t+x.value,0);
  const done=c.filter(x=>x.stage>=6),run=c.filter(x=>x.stage>=3&&x.stage<=5),offers=c.filter(x=>x.stage===2),pre=c.filter(x=>x.stage<2);
@@ -712,7 +713,7 @@ document.addEventListener('submit',e=>{
 const ROLE_L={owner:'Ejer',admin:'Administrator',leder:'Leder',svend:'Svend',laerling:'Lærling'};
 function myRole(){return (window.__CO&&window.__CO.role)||'owner'}
 function canFin(){return myRole()==='owner'||myRole()==='admin'}
-function okView(k){return canFin()||['overblik','kunder','sager','plan','materialer','udseende','konto'].includes(k)}
+function okView(k){return canFin()||['overblik','kunder','sager','plan','materialer','udseende','nyt','feedback','konto'].includes(k)}
 function dOk(id){return canFin()||!['attn','k_oms','k_maal','k_ud','k_moms','maal','moms'].includes(id)}
 function allLog(c){const te=(window.__TE||[]).filter(r=>r.case_id===c.id).map(r=>({k:'t',d:String(r.work_date).split('-').reverse().join('.'),iso:r.work_date,e:r.staff_id,r:r.role||'s',h:+r.hours,km:+r.km||0,note:r.note||'',te:1}));return c.log.concat(te)}
 VIEWS.konto='Konto';ICON.konto='<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/>';
@@ -734,6 +735,35 @@ return `<h1>Konto</h1><p class="sub">Din virksomhed og dit login.</p>
 ${teamPanel()}
 ${myRole()==='owner'?`<div class="panel"><h2>Invitér en ny virksomhed</h2><p class="sub">Nye virksomheder kan kun oprettes med en invitationskode. Giv en kode til en kollega i faget. Vi registrerer, hvem der har inviteret hvem, så der kan gives rabat. Du kan have op til 5 åbne invitationer.</p><form class="row" id="finv"><input name="email" type="email" placeholder="Modtagerens e-mail (valgfri)"><button class="btn">Lav invitationskode</button></form>${kv.msg?`<p class="${kv.ok?'pos':'neg'}">${esc(kv.msg)}</p>`:''}${kv.invs.length?`<table><tr><th>Kode</th><th>E-mail</th><th>Status</th><th>Udløber</th></tr>${kv.invs.map(i=>`<tr><td><b>${esc(i.code)}</b></td><td>${esc(i.email||'')}</td><td>${i.used?'Brugt af '+esc(i.company_name||''):new Date(i.expires_at)<new Date()?'Udløbet':'Åben'}</td><td>${fdt(String(i.expires_at).slice(0,10))}</td></tr>`).join('')}</table>`:''}</div>`:''}
 <div class="panel"><h2>Skift adgangskode</h2><form class="row" id="fpw"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>${kv.pmsg?`<p class="${kv.pok?'pos':'neg'}">${esc(kv.pmsg)}</p>`:''}</div>`}
+
+const CHANGELOG=[
+ {id:'2026-12-06b',date:'6. december 2026',title:'Feedback og Hvad er nyt',items:['Du kan sende idéer, fejl og ros direkte fra MesterLog under Feedback. Du kan også se, hvad vi svarer, og hvor langt din idé er nået.','Her under Hvad er nyt kan du se, hvad der er ændret. En rød prik viser, når der er noget nyt.']},
+ {id:'2026-12-06',date:'5.–6. december 2026',title:'Login, roller og medarbejdere',items:['Hver virksomhed har sit eget login og ser kun sine egne data.','Roller: ejer, administrator, leder, svend og lærling. Hver rolle ser kun det, den skal.','Svende og lærlinge får en enkel visning til telefonen med deres opgaver og timeregistrering.','Timer fra medarbejdere kommer ind i sagens driftslog og i efterkalkulationen.','Invitationer sker med en kode. Automatisk e-mail med invitation er ikke klar endnu.']},
+ {id:'2026-12-02',date:'Begyndelsen af december 2026',title:'Nyt udseende og mobil',items:['Nyt Portal-udseende med mørk tilstand og valg af accentfarve.','Tilpas dit overblik: flyt rundt på kortene, skjul dem og vælg bredde.','Bundmenu på telefon, smal menu på tablet og dagsvisning i kalenderen.','Medarbejdere med timeløn, timer og arkivering.','Ydelser og satser (timepriser, kørsel, tillæg) og import fra e-conomic som CSV.','Fakturaer med kladder, linjer, forfald og betalt.']},
+ {id:'2026-11-29',date:'November 2026',title:'Første version',items:['Kunder, sager og kalkulation med overslag og tilbud.','Ny forespørgsel med kundebesøg i kalenderen, noter og billeder.','Planlægning med træk og slip og opgaver over flere dage.','Bilag med moms og overblik over salgs- og købsmoms.','Økonomi med faste udgifter, løn og biler.']}
+];
+function nytNew(){try{return localStorage.getItem('mlseen-'+((window.__CO||{}).uid))!==CHANGELOG[0].id}catch(e){return false}}
+VIEWS.nyt='Hvad er nyt';VIEWS.feedback='Feedback';
+ICON.nyt='<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
+ICON.feedback='<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
+function nytView(){try{localStorage.setItem('mlseen-'+((window.__CO||{}).uid),CHANGELOG[0].id)}catch(e){}setTimeout(()=>{try{menu();bnav()}catch(e){}},0);
+return `<h1>Hvad er nyt</h1><p class="sub">De seneste ændringer i MesterLog.</p>${CHANGELOG.map((c,i)=>`<div class="panel"><h2>${esc(c.title)} ${i===0?'<span class="bd ok">Nyeste</span>':''}</h2><p class="sub" style="margin:0 0 8px">${esc(c.date)}</p><ul style="margin:0;padding-left:20px">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}`}
+const fb={kind:'ide',page:'',msg:'',ok:true,mine:[],loaded:false,loading:false,admin:null,all:[],filter:'alle',sending:false};
+const FK={ide:'Idé',fejl:'Fejl',ros:'Ros',andet:'Andet'},FS={ny:'Ny',set:'Set',planlagt:'Planlagt',lost:'Løst',afvist:'Ikke planlagt'};
+async function loadFb(){fb.loading=true;try{const r=await window.__sb.from('feedback').select('id,kind,message,page,status,reply,created_at').order('created_at',{ascending:false}).limit(50);fb.mine=r.data||[];if(fb.admin===null){const a=await window.__sb.rpc('am_platform_admin');fb.admin=!!a.data}if(fb.admin){const l=await window.__sb.rpc('admin_feedback');fb.all=l.data||[]}}catch(e){}fb.loaded=true;fb.loading=false;if(cur==='feedback')redraw()}
+function fbView(){if(!fb.loaded&&!fb.loading)loadFb();
+const pages=Object.entries(VIEWS).filter(([k])=>okView(k)).map(([k,v])=>`<option value="${k}" ${fb.page===k?'selected':''}>${v}</option>`).join(''),dt=s=>fdt(String(s).slice(0,10));
+const adm=fb.admin?`<div class="panel"><h2>Alle henvendelser <span class="sub" style="font-weight:400">(kun synlig for dig)</span></h2><p><label>Vis <select id="fbf">${[['alle','Alle'],['ny','Nye'],['set','Set'],['planlagt','Planlagt'],['lost','Løst'],['afvist','Ikke planlagt']].map(([v,l])=>`<option value="${v}" ${fb.filter===v?'selected':''}>${l}</option>`).join('')}</select></label> · ${fb.all.filter(x=>x.status==='ny').length} nye</p>${fb.all.filter(x=>fb.filter==='alle'||x.status===fb.filter).map(x=>`<div class="panel" style="margin-bottom:10px"><p style="margin:0 0 4px"><b>${FK[x.kind]||esc(x.kind)}</b> · ${esc(x.company_name)} · ${esc(x.email||'')} · ${dt(x.created_at)}${x.page?' · '+esc(VIEWS[x.page]||x.page):''}</p><p style="white-space:pre-wrap;margin:0 0 8px">${esc(x.message)}</p><div class="row"><select data-fst="${x.id}">${Object.entries(FS).map(([k,v])=>`<option value="${k}" ${x.status===k?'selected':''}>${v}</option>`).join('')}</select><input data-frp="${x.id}" placeholder="Svar til brugeren (valgfrit)" value="${esc(x.reply||'')}" style="flex:1 1 220px"><button class="btn ghost" data-fsave="${x.id}">Gem</button></div></div>`).join('')||'<div class="empty">Ingen henvendelser.</div>'}</div>`:'';
+return `<h1>Feedback</h1><p class="sub">Har du en idé, har du fundet en fejl, eller vil du sige, hvad der virker? Skriv det her.</p>
+<div class="panel"><form id="ffb"><div class="fgrid"><label>Hvad er det?<select name="kind">${Object.entries(FK).map(([k,v])=>`<option value="${k}" ${fb.kind===k?'selected':''}>${v}</option>`).join('')}</select></label><label>Hvor i MesterLog?<select name="page"><option value="">Hele appen</option>${pages}</select></label><label class="wide">Skriv her<textarea name="message" rows="5" maxlength="4000" required placeholder="Fx: Jeg vil gerne kunne … eller: Når jeg trykker på … sker der …"></textarea></label></div><p style="margin-top:12px"><button class="btn" ${fb.sending?'disabled':''}>Send</button></p></form>${fb.msg?`<p class="${fb.ok?'pos':'neg'}">${esc(fb.msg)}</p>`:''}</div>
+<div class="panel"><h2>Dine henvendelser</h2>${fb.mine.length?`<table><tr><th>Dato</th><th>Type</th><th>Besked</th><th>Status</th></tr>${fb.mine.map(x=>`<tr><td>${dt(x.created_at)}</td><td>${FK[x.kind]||esc(x.kind)}</td><td style="white-space:normal;min-width:220px">${esc(x.message)}${x.reply?`<br><small style="color:var(--accent)">Svar: ${esc(x.reply)}</small>`:''}</td><td>${FS[x.status]||esc(x.status)}</td></tr>`).join('')}</table>`:'<div class="empty">Du har ikke sendt noget endnu.</div>'}</div>${adm}`}
+R.nyt=nytView;R.feedback=fbView;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+if(D.fbtop){fb.page=okView(cur)?cur:'';fb.msg='';cur='feedback';draw();return}
+if(D.fsave){const id=D.fsave,st=document.querySelector('[data-fst="'+id+'"]'),rp=document.querySelector('[data-frp="'+id+'"]');window.__sb.rpc('set_feedback_status',{p_id:id,p_status:st.value,p_reply:rp.value}).then(r=>{if(r.error){fb.msg=r.error.message;fb.ok=false;redraw()}else{fb.loaded=false;redraw()}})}});
+document.addEventListener('change',e=>{if(e.target.id==='fbf'){fb.filter=e.target.value;redraw()}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='ffb')return;const d=Object.fromEntries(new FormData(f));fb.kind=d.kind;fb.page=d.page||'';fb.sending=true;redraw();
+window.__sb.from('feedback').insert({company_id:window.__CO.id,kind:d.kind,message:d.message,page:d.page||null}).then(r=>{fb.sending=false;if(r.error){fb.msg=r.error.message;fb.ok=false}else{fb.msg='Tak! Din besked er sendt.';fb.ok=true;fb.loaded=false}redraw()})});
 R.konto=kontoView;
 {const u0=R.udseende;R.udseende=()=>{let h=u0();if(!canFin())h=h.replace(/<div class="panel"><h2>Sikkerhedskopi<\/h2>[\s\S]*?<\/div>\n/,'').replace(/<div class="panel"><h2>Firma i menuen<\/h2>[\s\S]*?<\/form><\/div>/,'');return h}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
@@ -837,7 +867,7 @@ window.addEventListener('beforeunload',function(e){if(dirty||inflight){e.prevent
 async function bootWorker(mem,secs,u){
  var ops=((secs.find(function(x){return x.section==='ops'})||{}).data)||{};
  var staffId=mem.staff_id,staff=(ops.staff||[]).find(function(x){return x.id==staffId})||{name:u.email},cases=ops.cases||[],custs=ops.customers||[],tasks=ops.tasks||[];
- var tab='opg',entries=[],note='',nok=true,el=document.createElement('div');el.id='wk';
+ var tab='opg',entries=[],fbl=[],note='',nok=true,el=document.createElement('div');el.id='wk';
  document.documentElement.dataset.style='portal';$('auth').hidden=true;document.body.classList.remove('locked');document.body.appendChild(el);
  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function pd(s){return new Date(s+'T12:00:00')}
@@ -849,7 +879,7 @@ async function bootWorker(mem,secs,u){
   var T=iso(new Date()),roleTxt=role==='laerling'?'Lærling':'Svend';
   var mine=tasks.filter(function(t){return t.emp==staffId&&t.date}).map(function(t){var sp=span(t);return {t:t,sp:sp}}).filter(function(x){return x.sp[x.sp.length-1]>=T}).sort(function(a,b){return a.sp[0]<b.sp[0]?-1:1});
   var h='<header><div><b>'+esc(window.__CO.name)+'</b><div class="sub" style="margin:0">'+esc(staff.name)+' · '+roleTxt+'</div></div><button class="btn ghost" data-wl="1">Log ud</button></header>';
-  h+='<div class="wtabs">'+[['opg','Mine opgaver'],['tid','Timer'],['kto','Konto']].map(function(x){return '<button class="btn'+(tab===x[0]?'':' ghost')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="wtabs">'+[['opg','Mine opgaver'],['tid','Timer'],['fb','Feedback'],['kto','Konto']].map(function(x){return '<button class="btn'+(tab===x[0]?'':' ghost')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(!staffId)h+='<div class="wcard neg">Din bruger er ikke koblet til en medarbejder. Bed din leder om at koble den, så du kan se opgaver og lægge timer ind.</div>';
   if(tab==='opg'){
    if(!mine.length)h+='<div class="wcard sub">Du har ingen kommende opgaver lige nu.</div>';
@@ -867,17 +897,19 @@ async function bootWorker(mem,secs,u){
    var now=new Date(),w0=new Date(now);w0.setDate(now.getDate()-((now.getDay()+6)%7));var w0s=iso(w0),wk=entries.filter(function(e){return e.work_date>=w0s}).reduce(function(t,e){return t+ +e.hours},0);
    h+='<div class="wcard"><h3>Mine timer</h3><p class="sub" style="margin:0 0 8px">Denne uge: <b>'+(Math.round(wk*100)/100).toLocaleString('da-DK')+' t</b></p>'+(entries.length?'<table><tr><th>Dato</th><th>Sag</th><th class="num">Timer</th><th></th></tr>'+entries.map(function(e){var rec=new Date(e.created_at)>new Date(Date.now()-2*864e5);return '<tr><td>'+e.work_date.split('-').reverse().join('-')+'</td><td>'+esc(ctitle(e.case_id))+(e.note?'<br><small style="color:var(--muted)">'+esc(e.note)+'</small>':'')+'</td><td class="num">'+(+e.hours).toLocaleString('da-DK')+'</td><td>'+(rec?'<button class="btn ghost" data-wd="'+e.id+'">Fortryd</button>':'')+'</td></tr>'}).join('')+'</table>':'<div class="empty">Du har ikke lagt timer ind endnu.</div>')+'<p class="sub">Du kan fortryde timer i to døgn. Derefter kontakter du din leder.</p></div>';
   }
+  if(tab==='fb'){h+='<div class="wcard"><h3>Send feedback</h3><p class="sub" style="margin:0 0 8px">Har du en idé, har du fundet en fejl, eller vil du sige, hvad der virker?</p><form id="wfb" class="fgrid"><label>Hvad er det?<select name="kind"><option value="ide">Idé</option><option value="fejl">Fejl</option><option value="ros">Ros</option><option value="andet">Andet</option></select></label><label class="wide">Skriv her<textarea name="message" rows="4" maxlength="4000" required></textarea></label><div class="wide"><button class="btn">Send</button></div></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>'+(fbl.length?'<div class="wcard"><h3>Dine henvendelser</h3>'+fbl.map(function(x){return '<p style="margin:6px 0"><b>'+({ide:'Idé',fejl:'Fejl',ros:'Ros',andet:'Andet'}[x.kind]||'')+'</b> · '+({ny:'Ny',set:'Set',planlagt:'Planlagt',lost:'Løst',afvist:'Ikke planlagt'}[x.status]||'')+'<br>'+esc(x.message)+(x.reply?'<br><small style="color:var(--accent)">Svar: '+esc(x.reply)+'</small>':'')+'</p>'}).join('')+'</div>':'')}
   if(tab==='kto'){h+='<div class="wcard"><h3>Skift adgangskode</h3><form id="wp" class="row"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>'}
   el.innerHTML=h}
  el.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;var D=b.dataset;
   if(D.wl){window.__logout();return}
-  if(D.wt){tab=D.wt;note='';render();return}
+  if(D.wt){tab=D.wt;note='';if(tab==='fb'){var fr=await sb.from('feedback').select('id,kind,message,status,reply,created_at').order('created_at',{ascending:false}).limit(20);fbl=fr.data||[]}render();return}
   if(D.wd){var r=await sb.from('time_entries').delete().eq('id',D.wd);note=r.error?'Kunne ikke fortryde.':'Timerne er fjernet.';nok=!r.error;await load();render()}});
  el.addEventListener('submit',async function(e){e.preventDefault();var f=e.target,d=new FormData(f);
   if(f.id==='wf'){var hrs=parseFloat(d.get('hours'));if(!(hrs>0&&hrs<=24)){note='Timer skal være mellem 0 og 24.';nok=false;render();return}
    var r=await sb.from('time_entries').insert({company_id:cid,case_id:+d.get('case'),work_date:d.get('date'),hours:hrs,km:+d.get('km')||0,note:(d.get('note')||'').trim()||null});
    if(r.error){note='Timerne kunne ikke gemmes: '+r.error.message;nok=false}else{note='Timerne er gemt.';nok=true}
    await load();render()}
+  if(f.id==='wfb'){var fr2=await sb.from('feedback').insert({company_id:cid,kind:d.get('kind'),message:d.get('message')});if(fr2.error){note=fr2.error.message;nok=false}else{note='Tak! Din besked er sendt.';nok=true;var fr3=await sb.from('feedback').select('id,kind,message,status,reply,created_at').order('created_at',{ascending:false}).limit(20);fbl=fr3.data||[]}render()}
   if(f.id==='wp'){var r2=await sb.auth.updateUser({password:d.get('pw')});note=r2.error?mapErr(r2.error):'Adgangskoden er ændret.';nok=!r2.error;render()}});
  await load();render();
  setInterval(async function(){var r=await sb.from('company_sections').select('data').eq('company_id',cid).eq('section','ops').single();if(r.data){ops=r.data.data||{};staff=(ops.staff||[]).find(function(x){return x.id==staffId})||staff;cases=ops.cases||[];custs=ops.customers||[];tasks=ops.tasks||[];var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}},60000)}
