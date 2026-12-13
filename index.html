@@ -30,6 +30,12 @@ body.locked .app{display:none}
 .acard a{font-size:13px;color:#2f5fd0}
 .acard small{color:#667482;font-size:12px;line-height:1.4}
 #amsg{min-height:20px;margin:12px 0 0;font-size:14px;color:#b9452c}#amsg.ok{color:#1a9a5a}
+#ahome{display:grid;gap:10px}#ahome[hidden]{display:none}.acard form[hidden]{display:none}
+.atag{color:#44505c;margin:0 0 6px;font-size:15px;line-height:1.5}
+.abtn.alt{background:#fff;color:#2f5fd0;border:1.5px solid #2f5fd0}
+.ah{margin:0 0 2px;font:600 20px Inter,sans-serif}
+.aback{font-size:13px;text-align:center;display:block;margin-top:2px}.acenter{text-align:center;display:block;margin-top:4px}
+@media (prefers-color-scheme:dark){.abtn.alt{background:transparent;color:#8fb0ff;border-color:#8fb0ff}.atag{color:#c3ced9}}
 #sync{position:fixed;right:12px;bottom:12px;z-index:30;padding:5px 12px;border-radius:14px;background:#1c2733;color:#fff;font:500 12px Inter,sans-serif;display:none;opacity:.92}
 #sync.ok{background:#1a9a5a}#sync.bad{background:#b9452c}
 #banner{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:60;background:#fff;color:#1c2733;border:1px solid #e4e8ee;border-left:4px solid #f2b01e;border-radius:10px;padding:10px 14px;font:14px Inter,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:92vw}
@@ -816,10 +822,10 @@ else window.__sb.auth.updateUser({password:d.pw}).then(r=>{kv.pmsg=r.error?r.err
 draw();
 </script>
 <div id="auth" hidden><div class="acard"><div class="alogo">Mester<b>Log</b></div>
-<div id="atabs"><button type="button" data-at="in" class="on">Log ind</button><button type="button" data-at="up">Opret login</button></div>
-<form id="ain"><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Adgangskode<input name="pw" type="password" required autocomplete="current-password"></label><button class="abtn">Log ind</button><a href="#" id="forgot">Glemt adgangskode?</a></form>
-<form id="aup" hidden><label>Invitationskode<input name="code" id="acode" required autocomplete="off" placeholder="MESTER-… / MEDARB-… / ADMIN-…"></label><div id="afirm" style="display:grid;gap:10px"><label>Virksomhedens navn<input name="company" id="acomp"></label><label>CVR-nummer (8 cifre)<input name="cvr" id="acvr" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><label>Dit navn<input name="owner" id="aown" autocomplete="name"></label><label>Telefon<input name="phone" id="aphone" type="tel" autocomplete="tel"></label></div><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Adgangskode (mindst 8 tegn)<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label><button class="abtn">Opret login</button><small id="anote">MesterLog er kun åben for inviterede. Koden begynder med MESTER-, hvis du opretter en virksomhed, og med MEDARB-, hvis du er inviteret af din arbejdsgiver. Brug den e-mail, invitationen er sendt til.</small></form>
-<form id="ars" hidden><label>Ny adgangskode (mindst 8 tegn)<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label><button class="abtn">Gem adgangskode</button></form>
+<div id="ahome"><p class="atag">Kunder, sager, planlægning, timer og økonomi samlet ét sted. Lavet til håndværkere.</p><button type="button" class="abtn" data-at="in">Log ind</button><button type="button" class="abtn alt" data-at="up">Opret bruger</button><small class="acenter">Er du inviteret af din arbejdsgiver? Vælg Opret bruger, og brug koden fra invitationen.</small></div>
+<form id="ain" hidden><h2 class="ah">Log ind</h2><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Adgangskode<input name="pw" type="password" required autocomplete="current-password"></label><button class="abtn">Log ind</button><a href="#" id="forgot">Glemt adgangskode?</a><a href="#" data-at="home" class="aback">← Tilbage</a></form>
+<form id="aup" hidden><h2 class="ah">Opret bruger</h2><label>Invitationskode<input name="code" id="acode" required autocomplete="off" placeholder="MESTER-… / MEDARB-… / ADMIN-…"></label><div id="afirm" style="display:grid;gap:10px"><label>Virksomhedens navn<input name="company" id="acomp"></label><label>CVR-nummer (8 cifre)<input name="cvr" id="acvr" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><label>Dit navn<input name="owner" id="aown" autocomplete="name"></label><label>Telefon<input name="phone" id="aphone" type="tel" autocomplete="tel"></label></div><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Adgangskode (mindst 8 tegn)<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label><button class="abtn">Opret bruger</button><small id="anote">MesterLog er kun åben for inviterede. Koden begynder med MESTER-, hvis du opretter en virksomhed, og med MEDARB-, hvis du er inviteret af din arbejdsgiver. Brug den e-mail, invitationen er sendt til.</small><a href="#" data-at="home" class="aback">← Tilbage</a></form>
+<form id="ars" hidden><h2 class="ah">Vælg ny adgangskode</h2><label>Ny adgangskode (mindst 8 tegn)<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label><button class="abtn">Gem adgangskode</button></form>
 <p id="amsg" role="alert"></p></div></div>
 <div id="sync"></div><div id="banner" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -834,7 +840,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function msg(t,ok){var m=$('amsg');m.textContent=t||'';m.className=ok?'ok':''}
 function showAuth(){document.body.classList.add('locked');$('auth').hidden=false}
 function adapt(){var c=($('acode').value||'').trim().toUpperCase(),staff=/^(MEDARB|ADMIN)-/.test(c);$('afirm').style.display=staff?'none':'grid';$('acomp').required=!staff;$('acvr').required=!staff;$('aown').required=!staff;$('aphone').required=!staff}
-function form(n){['ain','aup','ars'].forEach(function(f){$(f).hidden=f!==n});$('atabs').style.display=n==='ars'?'none':'flex';[].forEach.call(document.querySelectorAll('#atabs button'),function(b){b.classList.toggle('on',(b.dataset.at==='in'&&n==='ain')||(b.dataset.at==='up'&&n==='aup'))});if(n==='aup')adapt();msg('')}
+function form(n){['ain','aup','ars'].forEach(function(f){$(f).hidden=f!==n});$('ahome').hidden=n!=='home';if(n==='aup')adapt();msg('')}
 if(!window.supabase){showAuth();msg('Login-modulet kunne ikke hentes. Tjek din internetforbindelse og prøv igen.');return}
 var sb=window.supabase.createClient(URL_,KEY_,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.__sb=sb;
@@ -983,7 +989,7 @@ async function boot(){
  setInterval(poll,30000)}
 
 /* ---- loginskærm ---- */
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#atabs button');if(t)form(t.dataset.at==='up'?'aup':'ain');if(e.target.id==='forgot'){e.preventDefault();var em=$('ain').elements.email.value.trim();if(!em){msg('Skriv din e-mail først.');return}sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin}).then(function(r){if(r.error)msg(mapErr(r.error));else msg('Hvis e-mailen findes, har vi sendt et link til at vælge en ny adgangskode.',true)})}});
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-at]');if(t){e.preventDefault();form({'in':'ain','up':'aup','home':'home'}[t.dataset.at])}if(e.target.id==='forgot'){e.preventDefault();var em=$('ain').elements.email.value.trim();if(!em){msg('Skriv din e-mail først.');return}sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin}).then(function(r){if(r.error)msg(mapErr(r.error));else msg('Hvis e-mailen findes, har vi sendt et link til at vælge en ny adgangskode.',true)})}});
 $('acode').addEventListener('input',adapt);
 $('ain').addEventListener('submit',async function(e){e.preventDefault();msg('Logger ind…',true);var f=e.target,r=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});if(r.error)msg(mapErr(r.error));else boot()});
 $('aup').addEventListener('submit',async function(e){e.preventDefault();msg('Opretter…',true);var f=e.target,code=f.elements.code.value.trim(),staff=/^(MEDARB|ADMIN)-/i.test(code),data={invite_code:code};
@@ -993,7 +999,7 @@ $('aup').addEventListener('submit',async function(e){e.preventDefault();msg('Opr
 $('ars').addEventListener('submit',async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:e.target.elements.pw.value});if(r.error)msg(mapErr(r.error));else{history.replaceState(null,'',location.pathname);boot()}});
 var recovery=/type=recovery/.test(location.hash),kode=(new URLSearchParams(location.search).get('kode')||'').trim();
 sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'&&!booted){showAuth();form('ars')}});
-sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(recovery){showAuth();form('ars')}else if(s)boot();else{showAuth();if(kode){form('aup');$('acode').value=kode;adapt()}else form('ain')}});
+sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(recovery){showAuth();form('ars')}else if(s)boot();else{showAuth();if(kode){form('aup');$('acode').value=kode;adapt()}else form('home')}});
 })();
 </script>
 </body>
