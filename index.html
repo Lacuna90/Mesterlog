@@ -48,6 +48,18 @@ body.locked .app{display:none}body.wkmode .app{display:none}body.wkmode{backgrou
 i.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:6px;flex:none}
 #wk .wd{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
 #wk a{color:var(--accent)}
+#wk .wtabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#wk .wtabs::-webkit-scrollbar{display:none}#wk .wtabs .btn{flex:0 0 auto;white-space:nowrap;padding:10px 14px}
+#wk .wtr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}#wk .wtr small{display:block;color:var(--muted)}
+#wk .wcalbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}#wk .wseg,#wk .wnav{display:flex;gap:4px}#wk .wlab{font:600 16px Inter,sans-serif;flex:1 1 100%}
+#wk .wweek{display:grid;grid-template-columns:1fr;gap:8px}#wk .wday{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}#wk .wday.today,#wk .wmd.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+#wk .wdh{all:unset;cursor:pointer;font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+#wk .wchip{background:var(--bg);border-left:4px solid var(--accent);border-radius:6px;padding:6px 8px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}#wk .wchip span{display:block;color:var(--muted);font-size:12px}
+#wk .wmo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#wk .wmh{font:600 11px Inter,sans-serif;text-transform:uppercase;color:var(--muted);text-align:center}
+#wk .wmd{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:62px;padding:4px 5px;display:flex;flex-direction:column;gap:2px;overflow:hidden;position:relative;font:12px Inter,sans-serif}
+#wk .wmd.other{opacity:.45}#wk .wmd b{font-weight:600}#wk .wmc{display:none;background:var(--bg);border-left:3px solid var(--accent);border-radius:3px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+#wk .wdot{position:absolute;right:4px;bottom:3px;background:var(--accent);color:var(--accentink);border-radius:10px;min-width:16px;text-align:center;font:600 11px Inter,sans-serif;font-style:normal;padding:0 4px}
+@media (min-width:700px){#wk .wmd{min-height:96px}#wk .wmc{display:block}#wk .wdot{display:none}}
+@media (min-width:900px){#wk .wfull{grid-column:1/-1}#wk .wweek{grid-template-columns:repeat(var(--c),minmax(0,1fr))}#wk .wlab{flex:0 1 auto;margin-left:auto}}
 @media (min-width:900px){
 #wk{max-width:1120px;padding:0 32px 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:start;align-content:start}
 #wk header,#wk .wtabs,#wk .wd,#wk .bcast{grid-column:1/-1}
@@ -780,6 +792,7 @@ ${companyPanel()}${logoPanel()}${installPanel()}${teamPanel()}
 <div class="panel"><h2>Skift adgangskode</h2><form class="row" id="fpw"><input name="pw" type="password" minlength="8" placeholder="Ny adgangskode (mindst 8 tegn)" required autocomplete="new-password"><button class="btn">Gem</button></form>${kv.pmsg?`<p class="${kv.pok?'pos':'neg'}">${esc(kv.pmsg)}</p>`:''}</div>`}
 
 const CHANGELOG=[
+ {id:'2026-12-16',date:'16. december 2026',title:'Kalender og sagspulje til svende og lærlinge',items:['Svende og lærlinge har nu en kalender med dag-, uge- og månedsvisning, så de kan følge lange opgaver.','Ny Sagspulje: Opgaver, som ingen er sat på endnu, kan svende og lærlinge selv tage. Opgaven kommer så over på dem.','Ledere og ejere kan nu ændre roller for lærlinge og svende under Konto.']},
  {id:'2026-12-13',date:'13. december 2026',title:'Invitationer, logo og administration',items:['Under Konto kan du nu indsætte dit eget logo. Det vises i menuen og på fakturaer. Firmanavn og CVR til menuen er flyttet hertil fra Udseende.','Invitationer har nu deres egen side i menuen. Her inviterer ejer og administrator medarbejdere og kolleger.','Administratoren har en egen menu og kan se MesterLog, som brugerne ser det.']},
  {id:'2026-12-08',date:'8. december 2026',title:'MesterLog som app og virksomhedsoplysninger',items:['MesterLog kan installeres som app på mobil og tablet. Se Konto for en kort vejledning.','Under Konto kan ejer og administrator nu udfylde virksomhedens oplysninger, så vi kan kontakte jer, hvis der er brug for det.','Nye virksomheder skriver deres navn og telefonnummer, når de opretter sig.']},
  {id:'2026-12-06b',date:'6. december 2026',title:'Feedback og Hvad er nyt',items:['Du kan sende idéer, fejl og ros direkte fra MesterLog under Feedback. Du kan også se, hvad vi svarer, og hvor langt din idé er nået.','Her under Hvad er nyt kan du se, hvad der er ændret. En rød prik viser, når der er noget nyt.']},
@@ -952,7 +965,11 @@ window.addEventListener('beforeunload',function(e){if(dirty||inflight){e.prevent
 async function bootWorker(mem,secs,u){
  var ops=((secs.find(function(x){return x.section==='ops'})||{}).data)||{};
  var staffId=mem.staff_id,staff=(ops.staff||[]).find(function(x){return x.id==staffId})||{name:u.email},cases=ops.cases||[],custs=ops.customers||[],tasks=ops.tasks||[];
+ var STAGES0=['Forespørgsel','Overslag','Tilbud','Ordre','Planlægning','Udførelse','Fakturering','Afslutning'];
  var tab='opg',entries=[],fbl=[],note='',nok=true,el=document.createElement('div');el.id='wk';
+ var cv='week',cd=iso0(new Date());
+ function iso0(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+ async function reloadOps(){try{var r=await sb.from('company_sections').select('data').eq('company_id',cid).eq('section','ops').limit(1);var d=r.data&&r.data[0]&&r.data[0].data;if(d){tasks=d.tasks||[];cases=d.cases||[];custs=d.customers||[]}}catch(e){}}
  document.documentElement.dataset.style='portal';$('auth').hidden=true;document.body.classList.remove('locked');document.body.classList.add('wkmode');document.body.appendChild(el);
  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function pd(s){return new Date(s+'T12:00:00')}
@@ -960,11 +977,38 @@ async function bootWorker(mem,secs,u){
  function dlab(s){var d=pd(s),t=new Date();t.setHours(12,0,0,0);var df=Math.round((d-t)/864e5);return df===0?'I dag':df===1?'I morgen':d.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})}
  function ctitle(id){var c=cases.find(function(x){return x.id==id});return c?c.title:'–'}
  async function load(){var r=await sb.from('time_entries').select('id,case_id,work_date,hours,km,note,created_at').order('work_date',{ascending:false}).order('created_at',{ascending:false}).limit(60);entries=r.data||[]}
+
+ function poolList(){var m={};tasks.forEach(function(t){if(t.emp&&+t.emp!==0)return;if(t.t==='Regn tilbud'||t.t==='Kundebesøg')return;var c=cases.find(function(z){return z.id==t.cid});if(!c||!(c.stage>=3&&c.stage<=5))return;(m[c.id]=m[c.id]||{c:c,ts:[]}).ts.push(t)});return Object.keys(m).map(function(k){return m[k]})}
+ function wmon(d){var x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+ function wnum(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)}
+ function myMap(){var m={};tasks.filter(function(t){return t.emp==staffId&&t.date}).forEach(function(t){var sp=span(t);sp.forEach(function(s,i){(m[s]=m[s]||[]).push({t:t,i:i,n:sp.length})})});return m}
+ function chip(x,full){var t=x.t,c=cases.find(function(z){return z.id==t.cid})||{};return '<div class="wchip"><b>'+(t.time?esc(t.time)+' ':'')+esc(t.t)+'</b><span>'+esc(c.title||'')+(x.n>1?' · dag '+(x.i+1)+'/'+x.n:'')+'</span></div>'}
+ function calHtml(){
+  var M=myMap(),today=iso(new Date()),D=pd(cd),h='',lab,months=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'],dn=['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
+  if(cv==='day')lab=D.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  else if(cv==='week'){var a=wmon(D),b=new Date(a);b.setDate(b.getDate()+6);lab='Uge '+wnum(a)+' · '+a.getDate()+'. '+months[a.getMonth()].slice(0,3)+' – '+b.getDate()+'. '+months[b.getMonth()].slice(0,3)+' '+b.getFullYear()}
+  else lab=months[D.getMonth()]+' '+D.getFullYear();
+  h+='<div class="wfull wcalbar"><div class="wseg">'+[['day','Dag'],['week','Uge'],['month','Måned']].map(function(x){return '<button class="btn'+(cv===x[0]?'':' ghost')+'" data-wcv="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="wnav"><button class="btn ghost" data-wcn="-1" aria-label="Forrige">←</button><button class="btn ghost" data-wcn="0">I dag</button><button class="btn ghost" data-wcn="1" aria-label="Næste">→</button></div><div class="wlab">'+esc(lab.charAt(0).toUpperCase()+lab.slice(1))+'</div></div>';
+  if(cv==='day'){var L=M[cd]||[];if(!L.length)h+='<div class="wcard sub wfull">Ingen opgaver denne dag.</div>';L.forEach(function(x){var t=x.t,c=cases.find(function(z){return z.id==t.cid})||{},cu=custs.find(function(z){return z.id==c.cid})||{},addr=[c.addr,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');h+='<div class="wcard"><h3>'+(t.time?esc(t.time)+' ':'')+esc(t.t)+'</h3><div class="sub" style="margin:0 0 6px">'+esc(c.title||'')+(cu.name?' · '+esc(cu.name):'')+(x.n>1?' · dag '+(x.i+1)+' af '+x.n:'')+'</div>'+(addr?'<div><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr)+'" target="_blank" rel="noopener">'+esc(addr)+'</a></div>':'')+((c.contact||c.phone)?'<div>På stedet: '+esc(c.contact||'')+(c.phone?' <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a>':'')+'</div>':'')+(c.desc?'<p style="margin:8px 0 0">'+esc(c.desc)+'</p>':'')+'</div>'})}
+  else if(cv==='week'){var a=wmon(D),days=[];for(var i=0;i<7;i++){var d=new Date(a);d.setDate(a.getDate()+i);days.push(d)}var wend=(M[iso(days[5])]||[]).length||(M[iso(days[6])]||[]).length,cols=wend?7:5;
+   h+='<div class="wfull wweek" style="--c:'+cols+'">'+days.slice(0,cols).map(function(d,i){var s=iso(d),L=M[s]||[];return '<div class="wday'+(s===today?' today':'')+'"><button class="wdh" data-wcd="'+s+'">'+dn[i]+' '+d.getDate()+'</button>'+(L.length?L.map(function(x){return chip(x)}).join(''):'<div class="sub" style="margin-top:6px">–</div>')+'</div>'}).join('')+'</div>'}
+  else{var f=new Date(D.getFullYear(),D.getMonth(),1,12),st=wmon(f),cells='';for(var k=0;k<42;k++){var d=new Date(st);d.setDate(st.getDate()+k);if(k>=35&&d.getMonth()!==D.getMonth())break;var s=iso(d),L=M[s]||[],other=d.getMonth()!==D.getMonth();cells+='<button class="wmd'+(s===today?' today':'')+(other?' other':'')+'" data-wcd="'+s+'"><b>'+d.getDate()+'</b>'+L.slice(0,2).map(function(x){return '<span class="wmc">'+esc(x.t.t)+'</span>'}).join('')+(L.length>2?'<span class="wmc more">+'+(L.length-2)+'</span>':'')+(L.length?'<i class="wdot">'+L.length+'</i>':'')+'</button>'}
+   h+='<div class="wfull wmo">'+dn.map(function(n){return '<div class="wmh">'+n+'</div>'}).join('')+cells+'</div>'}
+  return h}
+ function poolHtml(){var P=poolList(),h='';
+  if(note)h+='<div class="wcard wfull"><p class="'+(nok?'pos':'neg')+'" style="margin:0">'+esc(note)+'</p></div>';
+  h+='<div class="wfull"><p class="sub" style="margin:0 0 10px">Her er opgaver, som ingen er sat på endnu. Tryk på <b>Tag opgaven</b>, hvis du kan tage den. Den kommer så over på dig, og din leder kan se det.</p></div>';
+  if(!P.length)h+='<div class="wcard sub wfull">Der er ingen ledige opgaver i puljen lige nu.</div>';
+  P.forEach(function(g){var c=g.c,cu=custs.find(function(z){return z.id==c.cid})||{},addr=[c.addr,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+   h+='<div class="wcard"><h3>'+esc(c.title||'')+'</h3><div class="sub" style="margin:0 0 6px">'+(cu.name?esc(cu.name)+' · ':'')+esc(STAGES0[c.stage]||'')+'</div>'+(addr?'<div>'+esc(addr)+'</div>':'')+(c.desc?'<p style="margin:8px 0">'+esc(c.desc)+'</p>':'')
+    +'<div style="margin-top:8px">'+g.ts.map(function(t){return '<div class="wtr"><div><b>'+esc(t.t)+'</b><small>'+((t.n||1)+' '+((t.n||1)>1?'dage':'dag'))+' · '+(t.date?'fra '+esc(t.date.split('-').reverse().join('-')):'ikke planlagt')+'</small></div><button class="btn ghost" data-wcl="'+t.id+'">Tag opgaven</button></div>'}).join('')+'</div>'
+    +(g.ts.length>1?'<p style="margin:10px 0 0"><button class="btn" data-wcl="'+g.ts.map(function(t){return t.id}).join(',')+'">Tag hele sagen ('+g.ts.length+' opgaver)</button></p>':'')+'</div>'});
+  return h}
  function render(){
   var T=iso(new Date()),roleTxt=role==='laerling'?'Lærling':'Svend';
   var mine=tasks.filter(function(t){return t.emp==staffId&&t.date}).map(function(t){var sp=span(t);return {t:t,sp:sp}}).filter(function(x){return x.sp[x.sp.length-1]>=T}).sort(function(a,b){return a.sp[0]<b.sp[0]?-1:1});
   var h='<header><div><b>'+esc(window.__CO.name)+'</b><div class="sub" style="margin:0">'+esc(staff.name)+' · '+roleTxt+'</div></div><button class="btn ghost" data-wl="1">Log ud</button></header>';
-  h+='<div class="wtabs">'+[['opg','Mine opgaver'],['tid','Timer'],['fb','Feedback'],['kto','Konto']].map(function(x){return '<button class="btn'+(tab===x[0]?'':' ghost')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="wtabs">'+[['opg','Mine opgaver'],['kal','Kalender'],['pulje','Sagspulje'+(poolList().length?' ('+poolList().length+')':'')],['tid','Timer'],['fb','Feedback'],['kto','Konto']].map(function(x){return '<button class="btn'+(tab===x[0]?'':' ghost')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
   h+=window.__bcHtml();
   if(!staffId)h+='<div class="wcard neg">Din bruger er ikke koblet til en medarbejder. Bed din leder om at koble den, så du kan se opgaver og lægge timer ind.</div>';
   if(tab==='opg'){
@@ -977,6 +1021,9 @@ async function bootWorker(mem,secs,u){
      +((c.contact||c.phone)?'<div>På stedet: '+esc(c.contact||'')+(c.phone?' <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a>':'')+'</div>':'')
      +(c.desc?'<p style="margin:8px 0 0">'+esc(c.desc)+'</p>':'')+'</div>'});
   }
+  if(tab==='opg'){var np=tasks.filter(function(t){return t.emp==staffId&&!t.date&&t.t!=='Regn tilbud'});if(np.length)h+='<div class="wd">Ikke sat i kalenderen endnu</div>'+np.map(function(t){var c=cases.find(function(z){return z.id==t.cid})||{};return '<div class="wcard"><h3>'+esc(t.t)+'</h3><div class="sub" style="margin:0">'+esc(c.title||'')+' · '+(t.n||1)+' '+((t.n||1)>1?'dage':'dag')+' · Din leder sætter den i kalenderen.</div></div>'}).join('')}
+  if(tab==='kal')h+=calHtml();
+  if(tab==='pulje')h+=poolHtml();
   if(tab==='tid'){
    var open=cases.filter(function(c){return c.stage<7}),def=mine.length?mine[0].t.cid:(open[0]&&open[0].id);
    h+='<div class="wcard"><h3>Læg timer ind</h3><form id="wf" class="fgrid"><label class="wide">Sag<select name="case">'+open.map(function(c){return '<option value="'+c.id+'"'+(c.id==def?' selected':'')+'>'+esc(c.title)+'</option>'}).join('')+'</select></label><label>Dato<input name="date" type="date" value="'+T+'" required></label><label>Timer<input name="hours" type="number" step="0.25" min="0.25" max="24" required></label><label>Km kørsel<input name="km" type="number" min="0" step="1" value="0"></label><label class="wide">Hvad har du lavet?<input name="note" maxlength="500"></label><div class="wide"><button class="btn">Gem timer</button></div></form>'+(note?'<p class="'+(nok?'pos':'neg')+'">'+esc(note)+'</p>':'')+'</div>';
@@ -989,7 +1036,11 @@ async function bootWorker(mem,secs,u){
  el.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;var D=b.dataset;
   if(D.wl){window.__logout();return}
   if(D.wi&&window.__ip){window.__ip.prompt();return}
-  if(D.wt){tab=D.wt;note='';if(tab==='fb'){var fr=await sb.from('feedback').select('id,kind,message,status,reply,created_at').order('created_at',{ascending:false}).limit(20);fbl=fr.data||[]}render();return}
+  if(D.wcv){cv=D.wcv;render();return}
+  if(D.wcn!=null){var d0=pd(cd),k=+D.wcn;if(k===0)d0=new Date();else if(cv==='day')d0.setDate(d0.getDate()+k);else if(cv==='week')d0.setDate(d0.getDate()+7*k);else d0.setMonth(d0.getMonth()+k,1);cd=iso(d0);render();return}
+  if(D.wcd){cd=D.wcd;cv='day';render();return}
+  if(D.wcl){var ids=String(D.wcl).split(',').map(Number);b.disabled=true;var rr=await sb.rpc('claim_tasks',{p_task_ids:ids});await reloadOps();note=rr.error?(rr.error.message||'Kunne ikke tage opgaven.'):(ids.length>1?'Du har taget sagen. Opgaverne ligger nu under Mine opgaver.':'Du har taget opgaven. Den ligger nu under Mine opgaver.');nok=!rr.error;render();window.scrollTo(0,0);return}
+  if(D.wt){tab=D.wt;note='';if(tab==='kal'||tab==='pulje'||tab==='opg'){await reloadOps()}if(tab==='fb'){var fr=await sb.from('feedback').select('id,kind,message,status,reply,created_at').order('created_at',{ascending:false}).limit(20);fbl=fr.data||[]}render();return}
   if(D.wd){var r=await sb.from('time_entries').delete().eq('id',D.wd);note=r.error?'Kunne ikke fortryde.':'Timerne er fjernet.';nok=!r.error;await load();render()}});
  el.addEventListener('submit',async function(e){e.preventDefault();var f=e.target,d=new FormData(f);
   if(f.id==='wf'){var hrs=parseFloat(d.get('hours'));if(!(hrs>0&&hrs<=24)){note='Timer skal være mellem 0 og 24.';nok=false;render();return}
